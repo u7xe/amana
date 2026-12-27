@@ -60,6 +60,8 @@ function photo(file,hide){return new Promise((ok,no)=>{const u=URL.createObjectU
 im.onload=()=>{const w=hide?16:Math.min(700,im.width),c=document.createElement("canvas");c.width=w;c.height=Math.max(1,Math.round(im.height*w/im.width));c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(ok,"image/jpeg",.7)};
 im.onerror=no;im.src=u})}
 
+let mode="in";
+const errs={user_already_exists:"هذا البريد مسجل، اختر «دخول»",invalid_credentials:"البريد أو كلمة السر غير صحيحة",email_not_confirmed:"البريد غير مؤكد",email_address_not_authorized:"طفي Confirm email في Supabase",over_email_send_rate_limit:"طفي Confirm email في Supabase ثم حاول بعد ساعة",email_address_invalid:"هذا البريد غير مقبول",signup_disabled:"التسجيل مغلق في Supabase",weak_password:"اختر كلمة سر أقوى"};
 const local=t=>new Date(new Date(t)-new Date(t).getTimezoneOffset()*6e4).toISOString().slice(0,16);
 const waiting=()=>isDel&&pend.length?pend.map(p=>`<div class="card row">${names[p.id]}<button class="gold" data-verify="${p.id}">توثيق</button></div>`).join(""):"";
 async function run(p){const{error}=await p;if(error)say("تعذر تنفيذ العملية");return !error}
@@ -75,12 +77,13 @@ i.sort((x,y)=>x.happened<y.happened?-1:1);
 db={items:i.map(x=>({...x,by:x.owner,when:local(x.happened),group:x.grp,path:x.photo,photo:urls[x.photo],secret:sec.find(s=>s.item_id===x.id)?.secret})),
 claims:c.map(x=>({...x,item:x.item_id,msgs:m.filter(y=>y.claim_id===x.id).sort((x,y)=>x.id-y.id)}))};return true}
 function gate(){$("nav").hidden=!my?.verified;$("#out").hidden=!me;
-if(!me){$("#app").innerHTML=`<h2>مرحبا بك في أمانة</h2><form id="auth" class="card"><label>الاسم (للحساب الجديد)<input name="name" maxlength="40"></label><label>البريد<input name="email" type="email" required autocomplete="email"></label><label>كلمة السر (8 على الأقل)<input name="password" type="password" minlength="8" required></label><button class="gold" value="in">دخول</button><button value="up">إنشاء حساب</button></form>`;return true}
+if(!me){const up=mode==="up";$("#app").innerHTML=`<h2>مرحبا بك في أمانة</h2><div class="row"><button type="button" data-mode="in" aria-pressed="${!up}">دخول</button><button type="button" data-mode="up" aria-pressed="${up}">حساب جديد</button></div><form id="auth" class="card" novalidate>${up?'<label>الاسم<input name="name" maxlength="40" autocomplete="name"></label>':""}<label>البريد<input name="email" type="email" autocomplete="email"></label><label>كلمة السر (8 على الأقل)<input name="password" type="password" autocomplete="${up?"new-password":"current-password"}"></label><p id="err" class="tag f" role="alert"></p><button class="gold">${up?"إنشاء الحساب":"دخول"}</button></form>`;return true}
 if(!my?.verified){$("#app").innerHTML='<h2>حسابك ينتظر توثيق المندوب</h2><button data-go="lost">تحديث</button>';return true}}
 async function refresh(){if(me&&!await load())return;if(gate())return;if(view==="item"&&!find(open))view="lost";render()}
 document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b||b.type==="submit"&&b.form)return;const d=b.dataset;
 if(b.id==="out"){await sb.auth.signOut();return location.reload()}
-if(d.add){form=d.add;view="add";render();scrollTo(0,0)}
+if(d.mode){mode=d.mode;gate()}
+else if(d.add){form=d.add;view="add";render();scrollTo(0,0)}
 else if(d.go){if(d.go!==view){cat="";q=""}view=d.go;scrollTo(0,0);await refresh()}
 else if(d.open){open=d.open;view="item";scrollTo(0,0);await refresh()}
 else if("cat" in d){cat=d.cat;render()}
@@ -93,10 +96,15 @@ else if(d.done){if(await run(sb.rpc("confirm_claim",{c:d.done})))await refresh()
 else if(d.verify){if(await run(sb.rpc("verify_user",{u:d.verify})))await refresh()}});
 document.addEventListener("input",e=>{if(e.target.id==="q"){q=e.target.value;$("#list").innerHTML=list()}});
 document.addEventListener("submit",async e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f)),btn=e.submitter||f.querySelector("button");btn.disabled=true;
-try{if(f.id==="auth"){const c={email:v.email,password:v.password};
-const{data,error}=btn.value==="up"?await sb.auth.signUp({...c,options:{data:{name:v.name}}}):await sb.auth.signInWithPassword(c);
-if(error)return say(btn.value==="up"?"تعذر إنشاء الحساب":"البريد أو كلمة السر غير صحيحة");
-if(!data.session)return say("أكد بريدك ثم ادخل");me=data.user.id;await refresh()}
+try{if(f.id==="auth"){const up=mode==="up",fail=t=>{$("#err").textContent=t},c={email:v.email.trim(),password:v.password};
+if(up&&v.name.trim().length<2)return fail("اكتب اسمك");
+if(!/^\S+@\S+\.\S+$/.test(c.email))return fail("اكتب بريدا صحيحا");
+if(c.password.length<8)return fail("كلمة السر قصيرة: 8 أحرف على الأقل");
+fail("لحظة...");
+const{data,error}=up?await sb.auth.signUp({...c,options:{data:{name:v.name.trim()}}}):await sb.auth.signInWithPassword(c);
+if(error)return fail(errs[error.code]||"خطأ: "+(error.code||error.message));
+if(!data.session)return fail("يلزم تأكيد البريد. طفي Confirm email في Supabase");
+me=data.user.id;await refresh()}
 else if(f.id==="add"){if(!v.title.trim()||!v.place.trim())return say("اكتب الوصف والمكان");
 let path=null;if(v.photo.size&&v.cat!=="money"){const blob=await photo(v.photo,["card","id","papers"].includes(v.cat));path=`${me}/${crypto.randomUUID()}.jpg`;
 if(!await run(sb.storage.from("photos").upload(path,blob,{contentType:"image/jpeg"})))return}
