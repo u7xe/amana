@@ -23,3 +23,10 @@ nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid va
 nav button{flex:1;max-width:150px;border:0;display:grid;justify-items:center;font-size:12px;padding:4px}
 #toast{position:fixed;bottom:96px;inset-inline:16px;text-align:center;pointer-events:none;font-weight:700;color:var(--gold)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.ticket{position:relative;overflow:hidden}
+.stub{display:flex;justify-content:space-between;align-items:center;border-bottom:2px dashed var(--line);padding-bottom:8px;margin-bottom:10px}
+.ticket::before,.ticket::after{content:"";position:absolute;top:42px;width:18px;height:18px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
+.ticket::before{left:-10px}.ticket::after{right:-10px}
+.steps{display:flex;gap:4px;list-style:none;padding:0;text-align:center;font-size:13px;color:var(--mute)}
+.steps li{flex:1;border-top:4px solid var(--line);padding-top:4px}.steps .on{border-color:var(--gold);color:var(--gold);font-weight:700}
+#toast:not(:empty){background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
