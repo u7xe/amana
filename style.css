@@ -1,6 +1,6 @@
-:root{--bg:#eeeffb;--card:#fbfbff;--line:#dcdcf0;--ink:#1a1640;--mute:#565279;--main:#4b3fe4;--on:#fff;--lost:#c2410c;--found:#087f5b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14112b;--card:#1f1b3d;--line:#37325f;--ink:#eceaff;--mute:#b1acd6;--main:#b3a8ff;--on:#14112b;--lost:#ff9f7a;--found:#63e6be}}
-:root[data-theme=dark]{--bg:#14112b;--card:#1f1b3d;--line:#37325f;--ink:#eceaff;--mute:#b1acd6;--main:#b3a8ff;--on:#14112b;--lost:#ff9f7a;--found:#63e6be}
+:root{--bg:#fff;--card:#fff;--line:#e4dccb;--ink:#0b0b0b;--mute:#575247;--main:#806000;--lost:#b3141d;--found:#806000;--gold:#d4af37;--red:#b3141d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b0b0b;--card:#171717;--line:#38332a;--ink:#fff;--mute:#bcb6aa;--main:#d4af37;--lost:#ff6b6b;--found:#d4af37}}
+:root[data-theme=dark]{--bg:#0b0b0b;--card:#171717;--line:#38332a;--ink:#fff;--mute:#bcb6aa;--main:#d4af37;--lost:#ff6b6b;--found:#d4af37}
 *{box-sizing:inherit}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "IBM Plex Sans Arabic",system-ui,sans-serif}
 .wrap{max-width:640px;margin:auto;padding:16px 16px 120px}
@@ -31,3 +31,7 @@ nav button{flex:1;border:0;display:grid;justify-items:center;font-size:12px;padd
 #toast{position:fixed;bottom:100px;inset-inline:16px;text-align:center;pointer-events:none;font-weight:700}
 #toast:not(:empty){background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.gold,[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#0b0b0b}
+.hero{background:var(--red);color:#fff}.hero.found{background:var(--gold);color:#0b0b0b}
+.hero button{background:#fff;color:#0b0b0b}.hero.found button{background:#0b0b0b;color:#fff}
+.badge{background:var(--red);color:#fff}
