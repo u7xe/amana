@@ -30,3 +30,4 @@ nav button{flex:1;max-width:150px;border:0;display:grid;justify-items:center;fon
 .steps{display:flex;gap:4px;list-style:none;padding:0;text-align:center;font-size:13px;color:var(--mute)}
 .steps li{flex:1;border-top:4px solid var(--line);padding-top:4px}.steps .on{border-color:var(--gold);color:var(--gold);font-weight:700}
 #toast:not(:empty){background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+nav[hidden]{display:none}
