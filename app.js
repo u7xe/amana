@@ -110,7 +110,23 @@ function gate(){$(".mobile-nav").hidden=!my?.verified||my.suspended;$("#out").hi
 if(!me){const up=mode==="up";$("#app").innerHTML=`<h2>مرحبا بك في أمانة</h2><div class="row"><button type="button" data-mode="in" aria-pressed="${!up}">دخول</button><button type="button" data-mode="up" aria-pressed="${up}">حساب جديد</button></div><form id="auth" class="card" novalidate>${up?'<label>الاسم<input name="name" maxlength="40" autocomplete="name"></label>':""}<label>البريد<input name="email" type="email" autocomplete="email"></label><label>كلمة السر (8 على الأقل)<input name="password" type="password" autocomplete="${up?"new-password":"current-password"}"></label><p id="err" class="tag f" role="alert"></p><button class="gold">${up?"إنشاء الحساب":"دخول"}</button></form>`;return true}
 if(my?.suspended){$("#app").innerHTML="<h2>حسابك موقوف</h2><p>تواصل مع المندوب.</p>";return true}
 if(!my?.verified){$("#app").innerHTML='<h2>حسابك ينتظر توثيق المندوب</h2><button data-go="lost">تحديث</button>';return true}}
-async function refresh(){if(me&&!await load())return;if(gate())return;if((view==="item"||view==="edit")&&!find(open))view="lost";render()}
+async function refresh(){
+if(me){
+let ok=await load();
+if(!ok){
+const{data,error}=await sb.auth.refreshSession();
+if(data?.session&&!error){me=data.session.user.id;ok=await load()}
+if(!ok){
+if(!data?.session){me=null;await sb.auth.signOut();gate()}
+else say("تعذر تحميل البيانات، حاول تحديث الصفحة");
+return
+}
+}
+}
+if(gate())return;
+if((view==="item"||view==="edit")&&!find(open))view="lost";
+render()
+}
 document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b||b.type==="submit"&&b.form)return;const d=b.dataset;
 if(b.id==="out"){await sb.auth.signOut();return location.reload()}
 if(d.mode){mode=d.mode;gate()}
