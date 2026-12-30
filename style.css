@@ -218,30 +218,10 @@ button.gold svg *,form button.gold svg *{color:#075337!important}
 }
 
 
-/* Search area: match the green navigation and keep search text white */
-.search-panel{
+
+/* Refresh button: green background and white label */
+#app button[data-go="lost"]{
   background:#075337!important;
-  border-color:#075337!important;
-}
-.search-panel .search-submit{
-  background:#06452e!important;
   color:#fff!important;
-}
-.search-panel .search-input{
-  background:#06452e!important;
-  border-color:#06452e!important;
-}
-.search-panel .search-input input{
-  background:transparent!important;
-  color:#fff!important;
-  border-color:transparent!important;
-}
-.search-panel .search-input input::placeholder,
-.search-panel .search-input span{
-  color:#fff!important;
-  opacity:1!important;
-}
-.search-panel .search-input:focus-within{
-  outline:2px solid #fff!important;
-  outline-offset:2px!important;
+  border:1px solid #075337!important;
 }
