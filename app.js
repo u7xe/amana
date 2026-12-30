@@ -61,7 +61,7 @@ h=`<section class="search-panel"><button class="search-submit" type="button" dat
 }
 if(view==="delegate")h=`<h2>قسم المندوب</h2>${isDel?dash():""}<p class="mute">نداءات الأشياء التي وجدها المندوب أو سلمتها له الإدارة.</p>${isDel?'<button class="gold" data-add="found">نداء جديد</button>':""}${db.items.filter(i=>dels.has(i.by)).reverse().map(i=>card(i)).join("")||'<div class="card">لا يوجد أي نداء بعد.</div>'}`;
 if(view==="add"){const l=form==="lost",field=(label,name,extra="")=>`<label>${label}<input name="${name}" maxlength="120" ${extra}></label>`;
-h=`<p><button data-go="${form}">رجوع</button></p><h2>${l?"إعلان عن شيء ضائع":isDel?"نداء عن شيء موجود":"إعلان عن شيء موجود"}</h2><form id="add"><input type="hidden" name="kind" value="${form}">
+h=`<p class="row"><button data-go="${form}">رجوع للقائمة</button><button type="button" data-home="1">الرئيسية</button></p><h2>${l?"إعلان عن شيء ضائع":isDel?"نداء عن شيء موجود":"إعلان عن شيء موجود"}</h2><form id="add"><input type="hidden" name="kind" value="${form}">
 <label>النوع<select name="cat">${Object.entries(cats).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label>
 ${field(l?"ماذا ضاع؟":"ماذا وجدت؟","title","required")}${field("اللون أو الماركة","color")}
 <label>المرفق<select name="area">${opts(areas,"","غير محدد")}</select></label>
@@ -74,7 +74,7 @@ if(view==="edit"){const i=find(open),inp=(label,name)=>`<label>${label}<input na
 h=`<h2>تعديل الإعلان</h2><form id="edit">${inp("الوصف","title")}${inp("اللون أو الماركة","color")}<label>المرفق<select name="area">${opts(areas,i.area,"غير محدد")}</select></label>${inp("المكان","place")}${i.kind==="found"?inp("سؤال التحقق","question")+inp("المكتب","office"):""}<button class="gold">حفظ</button><button type="button" data-open="${i.id}">إلغاء</button></form>`}
 if(view==="item"){const i=find(open),mine=db.claims.filter(c=>c.item===open&&(c.by===me||i.by===me));
 h=`<p><button data-go="${i.kind}">رجوع</button></p>${card(i,true)}<div id="qr"></div><div class="row"><button data-share="${i.id}">مشاركة</button>${window.QRCode?'<button data-qr="1">رمز QR</button>':""}${i.by===me&&!i.done?'<button data-edit="1">تعديل</button>':""}${i.by!==me?`<button data-report="${i.id}">تبليغ</button>`:""}${i.by===me?`<button data-del="${i.id}">حذف إعلاني</button>`:""}</div>${i.by===me&&!i.done&&matches(i).length?"<h2>تطابقات محتملة</h2>"+matches(i).map(m=>card(m)).join(""):""}${mine.map(claimBox).join("")}`;
-if(i.by!==me&&!i.done&&!mine.length)h+=`<form id="claim" class="card"><label>${i.question?"سؤال التحقق: "+esc(i.question):i.kind==="found"?"علامة لا تظهر في الصورة":"أين وجدته وكيف يبدو؟"}<input name="mark" required minlength="4" maxlength="200"></label><button class="gold">${i.kind==="found"?"هذا لي":"وجدته"}</button></form>`}
+if(i.by!==me&&!i.done&&!mine.length)h+=`<form id="claim" class="card"><label>${i.question?"سؤال التحقق: "+esc(i.question):i.kind==="found"?"علامة لا تظهر في الصورة":"أين وجدته وكيف يبدو؟"}<input name="mark" required minlength="4" maxlength="200"></label><button class="gold">${i.kind==="found"?"إرسال طلب التواصل (هذا الشيء لي)":"إرسال طلب التواصل (وجدت هذا الشيء)"}</button></form>`}
 if(view==="mine")h=(db.items.some(i=>i.by===me)?"<h2>إعلاناتي</h2>"+db.items.filter(i=>i.by===me).reverse().map(i=>card(i)).join(""):"")+"<h2>طلباتي</h2>"+(db.claims.filter(c=>c.by===me||find(c.item).by===me).map(claimBox).join("")||'<div class="card">لا توجد طلبات بعد.</div>');
 $("#app").innerHTML=h;
 $(".mobile-nav").innerHTML=tabs.map(([k,v,p])=>`<button data-go="${k}" aria-pressed="${view===k}">${icon(p)}${v}${count(k)?`<span class="badge">${count(k)}</span>`:""}</button>`).join("");
@@ -109,7 +109,7 @@ claims:c.map(x=>({...x,item:x.item_id,msgs:m.filter(y=>y.claim_id===x.id).sort((
 function gate(){$(".mobile-nav").hidden=!my?.verified||my.suspended;$("#out").hidden=!me;$(".login-link").hidden=!!me;
 if(!me){const up=mode==="up";$("#app").innerHTML=`<h2>مرحبا بك في أمانة</h2><div class="row"><button type="button" data-mode="in" aria-pressed="${!up}">دخول</button><button type="button" data-mode="up" aria-pressed="${up}">حساب جديد</button></div><form id="auth" class="card" novalidate>${up?'<label>الاسم<input name="name" maxlength="40" autocomplete="name"></label>':""}<label>البريد<input name="email" type="email" autocomplete="email"></label><label>كلمة السر (8 على الأقل)<input name="password" type="password" autocomplete="${up?"new-password":"current-password"}"></label><p id="err" class="tag f" role="alert"></p><button class="gold">${up?"إنشاء الحساب":"دخول"}</button></form>`;return true}
 if(my?.suspended){$("#app").innerHTML="<h2>حسابك موقوف</h2><p>تواصل مع المندوب.</p>";return true}
-if(!my?.verified){$("#app").innerHTML='<h2>حسابك ينتظر توثيق المندوب</h2><button data-go="lost">تحديث</button>';return true}}
+if(!my?.verified){$("#app").innerHTML='<h2>حسابك ينتظر توثيق المندوب</h2><p class="mute">يمكنك الضغط على تحديث لإعادة فحص حالة الحساب.</p><button data-refresh="1">تحديث</button>';return true}}
 async function refresh(){
 if(me){
 let ok=await load();
@@ -132,6 +132,8 @@ if(b.id==="out"){await sb.auth.signOut();return location.reload()}
 if(d.mode){mode=d.mode;gate()}
 else if(d.login){mode="in";if(!me){gate();scrollTo({top:document.querySelector("#app").offsetTop-80,behavior:"smooth"})}else{view="mine";refresh()}}
 else if(d.add){form=d.add;view="add";render();scrollTo(0,0)}
+else if(d.refresh){await refresh();say("تم تحديث البيانات")}
+else if(d.home){view="lost";cat="";q="";F={area:"",days:"",done:""};limit=20;await refresh();scrollTo(0,0)}
 else if(d.go){if(d.go!==view){cat="";q=""}view=d.go;scrollTo(0,0);await refresh()}
 else if(d.open){open=d.open;view="item";scrollTo(0,0);await refresh()}
 else if("cat" in d){cat=d.cat;render()}
