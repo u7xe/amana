@@ -50,7 +50,15 @@ const count=k=>k==="mine"?db.claims.filter(c=>c.st==="wait"&&find(c.item)?.by===
 const msgs=()=>db.claims.flatMap(c=>c.msgs),seen=()=>+localStorage.getItem("amana-seen")||0;
 function render(){if(view==="mine"||view==="item")try{localStorage.setItem("amana-seen",Math.max(seen(),...msgs().map(m=>m.id)))}catch{}
 let h="";
-const lost=view==="lost";if(lost||view==="found"){const back=db.items.filter(i=>i.done).length;h=`<section class="hero ${view}"><h2>${lost?"ضاع لك شيء؟":"وجدت شيئا؟"}</h2><p>${lost?"انشره الآن ليساعدك الطلبة.":"انشره ليصل إلى صاحبه."}${back?" رجعت "+back+" أمانة حتى الآن.":""}</p><button data-add="${view}">${lost?"ضاع لي شيء":"وجدت شيئا"}</button></section><p><input id="q" type="search" aria-label="بحث" placeholder="ابحث بالاسم أو المكان" value="${esc(q)}"></p><div class="row">${pick("faculty",extra.fac,"كل الكليات")}${pick("area",areas,"كل المرافق")}<select data-f="days" aria-label="التاريخ"><option value="">كل التواريخ</option><option value="1" ${F.days==="1"?"selected":""}>اليوم</option><option value="7" ${F.days==="7"?"selected":""}>هذا الأسبوع</option></select><select data-f="done" aria-label="الحالة"><option value="">المفتوحة</option><option value="1" ${F.done?"selected":""}>الأرشيف</option></select></div><div class="chips">${[["","الكل"],...Object.entries(cats)].map(([k,v])=>`<button data-cat="${k}" aria-pressed="${cat===k}">${v}</button>`).join("")}</div><div id="list">${list()}</div>`}
+const lost=view==="lost";
+if(lost||view==="found"){
+const openItems=db.items.filter(i=>i.kind===view&&!i.done).sort((a,b)=>new Date(b.happened)-new Date(a.happened));
+const back=db.items.filter(i=>i.done).length;
+h=`<section class="search-panel"><button class="search-submit" type="button" data-search="1">بحث　⌕</button>${pick("faculty",extra.fac,"كل الكليات")}<select data-f="cat" aria-label="التصنيفات">${opts(Object.entries(cats).map(([k,v])=>k+"|"+v),cat?cat+"|"+cats[cat]:"","كل التصنيفات")}</select><label class="search-input"><span>⌕</span><input id="q" type="search" aria-label="بحث" placeholder="ابحث عن عنصر..." value="${esc(q)}"></label></section>
+<section class="section-heading"><h2>✦ أحدث الإعلانات</h2><button data-clear="1">عرض الكل ←</button></section>
+<div class="announcement-grid" id="list">${openItems.length?openItems.slice(0,limit).map(i=>card(i)).join(""):'<div class="empty-state">لا توجد إعلانات حالياً.</div>'}${openItems.length>limit?'<button data-more="1">عرض المزيد</button>':""}</div>
+<section class="quick-actions"><button data-add="lost">＋ أبلغ عن شيء مفقود</button><button data-add="found">＋ أضف شيئاً وجدته</button><span>${back} أمانة تم إرجاعها لأصحابها</span></section>`;
+}
 if(view==="delegate")h=`<h2>قسم المندوب</h2>${isDel?dash():""}<p class="mute">نداءات الأشياء التي وجدها المندوب أو سلمتها له الإدارة.</p>${isDel?'<button class="gold" data-add="found">نداء جديد</button>':""}${db.items.filter(i=>dels.has(i.by)).reverse().map(i=>card(i)).join("")||'<div class="card">لا يوجد أي نداء بعد.</div>'}`;
 if(view==="add"){const l=form==="lost",field=(label,name,extra="")=>`<label>${label}<input name="${name}" maxlength="120" ${extra}></label>`;
 h=`<p><button data-go="${form}">رجوع</button></p><h2>${l?"إعلان عن شيء ضائع":isDel?"نداء عن شيء موجود":"إعلان عن شيء موجود"}</h2><form id="add"><input type="hidden" name="kind" value="${form}">
@@ -69,7 +77,10 @@ h=`<p><button data-go="${i.kind}">رجوع</button></p>${card(i,true)}<div id="q
 if(i.by!==me&&!i.done&&!mine.length)h+=`<form id="claim" class="card"><label>${i.question?"سؤال التحقق: "+esc(i.question):i.kind==="found"?"علامة لا تظهر في الصورة":"أين وجدته وكيف يبدو؟"}<input name="mark" required minlength="4" maxlength="200"></label><button class="gold">${i.kind==="found"?"هذا لي":"وجدته"}</button></form>`}
 if(view==="mine")h=(db.items.some(i=>i.by===me)?"<h2>إعلاناتي</h2>"+db.items.filter(i=>i.by===me).reverse().map(i=>card(i)).join(""):"")+"<h2>طلباتي</h2>"+(db.claims.filter(c=>c.by===me||find(c.item).by===me).map(claimBox).join("")||'<div class="card">لا توجد طلبات بعد.</div>');
 $("#app").innerHTML=h;
-$("nav").innerHTML=tabs.map(([k,v,p])=>`<button data-go="${k}" aria-pressed="${view===k}">${icon(p)}${v}${count(k)?`<span class="badge">${count(k)}</span>`:""}</button>`).join("")}
+$(".mobile-nav").innerHTML=tabs.map(([k,v,p])=>`<button data-go="${k}" aria-pressed="${view===k}">${icon(p)}${v}${count(k)?`<span class="badge">${count(k)}</span>`:""}</button>`).join("");
+document.querySelectorAll(".top-nav button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.go===view)));
+$("#stats").hidden=!(lost||view==="found");$("#how").hidden=!(lost||view==="found");
+}
 
 function photo(file,hide){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
 im.onload=()=>{const w=hide?16:Math.min(700,im.width),c=document.createElement("canvas");c.width=w;c.height=Math.max(1,Math.round(im.height*w/im.width));c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(ok,"image/jpeg",.7)};
@@ -106,7 +117,7 @@ if(d.mode){mode=d.mode;gate()}
 else if(d.add){form=d.add;view="add";render();scrollTo(0,0)}
 else if(d.go){if(d.go!==view){cat="";q=""}view=d.go;scrollTo(0,0);await refresh()}
 else if(d.open){open=d.open;view="item";scrollTo(0,0);await refresh()}
-else if("cat" in d){cat=d.cat;render()}
+else if("cat" in d){cat=d.cat;render()}\nelse if(d.clear){cat="";q="";F={faculty:"",area:"",days:"",done:""};render()}\nelse if(d.search){$("#list").innerHTML=list()}
 else if(d.share){const i=find(d.share),text=`أمانة ${ref(i)}: ${i.kind==="found"?"وجدته":"ضائع"}، ${i.title}، ${i.place}`;
 if(navigator.share)navigator.share({text,url:location.href}).catch(()=>{});else navigator.clipboard?.writeText(text+" "+location.href).then(()=>say("نسخ النص"))}
 else if(d.del){if(!d.sure){d.sure=1;b.textContent="اضغط مرة أخرى للحذف";return}const i=find(d.del);
