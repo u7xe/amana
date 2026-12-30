@@ -1,28 +1,28 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#176342">
-<meta name="description" content="أمانة — منصة المفقودات والموجودات الجامعية. انشر ما فقدته أو ما وجدته، وتواصل بأمان لاسترجاعه.">
-<title>أمانة | المفقودات والموجودات الجامعية</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f4e9"><meta name="description" content="أمانة — منصة المفقودات والموجودات الجامعية بكلية FSBM.">
+<title>أمانة | الأمانة ترجع لأصحابها</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div class="wrap">
-<header>
-<div class="row"><svg style="width:40px;height:40px;color:var(--main)" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5z"/><circle cx="12" cy="10" r="2.5"/><path d="M12 12.5V17h2"/></svg><div><h1>أمانة</h1><small>المفقودات والموجودات الجامعية</small></div></div>
-<div class="row"><button id="theme" type="button" aria-label="تبديل المظهر">◐</button><button id="out" hidden>خروج</button></div>
+</head><body>
+<header class="site-header">
+<a class="brand" href="#" data-go="lost"><span class="brand-mark">♙</span><span>أمانة</span></a>
+<nav class="top-nav" aria-label="التنقل الرئيسي">
+<button data-go="lost" aria-pressed="true">الرئيسية</button><button data-go="lost">المفقودات</button><button data-go="found">الموجودات</button><a href="#how">كيف تعمل؟</a>
+</nav><div class="head-actions"><button id="theme" type="button" aria-label="تبديل المظهر">◐</button><button id="out" hidden>تسجيل الخروج</button><button class="login-link" data-go="lost">♟ تسجيل الدخول</button></div>
 </header>
-<main id="app"></main>
-</div>
-<div id="toast" role="status" aria-live="polite"></div>
-<nav aria-label="الأقسام"></nav>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="app.js"></script>
-</body>
-</html>
+<section class="landing-hero">
+<div class="campus-art" aria-hidden="true"><div class="campus-building"><span>الجامعة</span></div><i class="palm p1"></i><i class="palm p2"></i></div>
+<div class="hero-copy"><h1>الأمانة ترجع لأصحابها</h1><p>منصة جامعية مخصصة للمفقودات والموجودات<br>لنجد ما فقدناه .. ونعيد ما وجدناه</p>
+<div class="hero-actions"><button data-go="found" class="primary">⌕ ابحث عن شيء</button><button data-add="found" class="outline">⊕ وجدت شيئاً</button></div><span class="gold-divider">◆</span></div>
+<div class="hero-object" aria-hidden="true"><div class="green-disc"></div><span class="keys">⚿</span><div class="student-card">🎓<b>بطاقة جامعية</b><small>▥ ▥ ▥ ▥ ▥</small></div></div>
+</section>
+<main id="app" class="page-content"></main>
+<section class="stats-strip" id="stats"><div><b>▥</b><span>جامعة واحدة موحدة</span></div><div><b>♟</b><span>مستخدمون نشطون</span><strong>+5K</strong></div><div><b>✓</b><span>معدل النجاح</span><strong>98%</strong></div><div><b>◆</b><span>آلاف الطلبات الناجحة</span><strong>+1.2K</strong></div></section>
+<section id="how" class="how-section"><h2>✦ كيف تعمل المنصة؟</h2><div class="how-grid"><article><b>⌕　ابحث</b><p>عن الشيء المفقود أو الموجود</p></article><article><b>②　تواصل</b><p>مع صاحب الإعلان عبر المنصة</p></article><article><b>③　استرجع</b><p>شيئك بأمان وسهولة</p></article></div><p class="slogan">معاً .. لجامعة أكثر تنظيماً</p></section>
+<div id="toast" role="status" aria-live="polite"></div><nav class="mobile-nav" aria-label="الأقسام"></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="app.js"></script>
+</body></html>
