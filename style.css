@@ -184,3 +184,24 @@ button.gold svg *,form button.gold svg *{color:#075337!important}
 #app form#auth #err{
   color:#ffd5cf!important;
 }
+
+
+/* Main navigation bar: green background with white navigation labels */
+.site-header{
+  background:#075337!important;
+}
+.top-nav button,
+.top-nav a{
+  color:#fff!important;
+  background:transparent!important;
+}
+.top-nav button:hover,
+.top-nav a:hover{
+  color:#fff!important;
+  background:#06452e!important;
+}
+.top-nav [aria-pressed="true"]{
+  color:#fff!important;
+  background:#06452e!important;
+  border-bottom:4px solid #fff!important;
+}
