@@ -52,7 +52,7 @@ function render(){if(view==="mine"||view==="item")try{localStorage.setItem("aman
 let h="";
 const lost=view==="lost";
 if(lost||view==="found"){
-const openItems=db.items.filter(i=>i.kind===view&&!i.done).sort((a,b)=>new Date(b.happened)-new Date(a.happened));
+const openItems=db.items.filter(i=>i.kind===view&&!i.done&&(!cat||i.cat===cat)&&(!F.faculty||i.faculty===F.faculty)&&[i.title,i.color,i.place,i.faculty].join(" ").toLowerCase().includes(q.toLowerCase())).sort((a,b)=>new Date(b.happened)-new Date(a.happened));
 const back=db.items.filter(i=>i.done).length;
 h=`<section class="search-panel"><button class="search-submit" type="button" data-search="1">بحث　⌕</button>${pick("faculty",extra.fac,"كل الكليات")}<select data-f="cat" aria-label="التصنيفات">${opts(Object.entries(cats).map(([k,v])=>k+"|"+v),cat?cat+"|"+cats[cat]:"","كل التصنيفات")}</select><label class="search-input"><span>⌕</span><input id="q" type="search" aria-label="بحث" placeholder="ابحث عن عنصر..." value="${esc(q)}"></label></section>
 <section class="section-heading"><h2>✦ أحدث الإعلانات</h2><button data-clear="1">عرض الكل ←</button></section>
@@ -136,7 +136,7 @@ else if(d.verify){if(await run(sb.rpc("verify_user",{u:d.verify})))await refresh
 const root=document.documentElement;
 try{const t=localStorage.getItem("amana-theme");if(t)root.dataset.theme=t}catch{}
 $("#theme").onclick=()=>{const dark=root.dataset.theme?root.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;root.dataset.theme=dark?"light":"dark";try{localStorage.setItem("amana-theme",root.dataset.theme)}catch{}};
-document.addEventListener("change",e=>{if(e.target.dataset.f){F[e.target.dataset.f]=e.target.value;limit=20;$("#list").innerHTML=list();return}if(e.target.name!=="photo")return;const f=e.target.files[0],p=$("#preview");p.hidden=!f;if(f)p.src=URL.createObjectURL(f)});
+document.addEventListener("change",e=>{if(e.target.dataset.f){if(e.target.dataset.f==="cat"){cat=e.target.value.split("|")[0]}else{F[e.target.dataset.f]=e.target.value}limit=20;render();return}if(e.target.name!=="photo")return;const f=e.target.files[0],p=$("#preview");p.hidden=!f;if(f)p.src=URL.createObjectURL(f)});
 document.addEventListener("input",e=>{if(e.target.id==="q"){q=e.target.value;$("#list").innerHTML=list()}});
 document.addEventListener("submit",async e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f)),btn=e.submitter||f.querySelector("button");btn.disabled=true;
 try{if(f.id==="auth"){const up=mode==="up",fail=t=>{$("#err").textContent=t},c={email:v.email.trim(),password:v.password};
