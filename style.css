@@ -124,3 +124,19 @@ button[class*="primary"] svg *,button[class*="green"] svg *,button[class*="submi
 form button svg *,.gold svg *,.search-submit svg *,.login-link svg *{
  fill:#075337!important;stroke:#075337!important
 }
+
+/* Final icon/text split: button label white, icon artwork dark green */
+button.primary,button.search-submit,button.login-link,button.gold,
+form button.gold{color:#fff!important}
+button.primary svg,button.search-submit svg,button.login-link svg,button.gold svg,
+form button.gold svg{color:#075337!important;fill:none!important;stroke:#075337!important}
+button.primary svg path,button.search-submit svg path,button.login-link svg path,
+button.gold svg path,form button.gold svg path{
+ fill:none!important;stroke:#075337!important;stroke-width:2.2!important
+}
+button.primary svg circle,button.search-submit svg circle,button.login-link svg circle,
+button.gold svg circle,form button.gold svg circle{
+ fill:none!important;stroke:#075337!important
+}
+button.primary svg *,button.search-submit svg *,button.login-link svg *,
+button.gold svg *,form button.gold svg *{color:#075337!important}
