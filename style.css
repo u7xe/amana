@@ -205,3 +205,14 @@ button.gold svg *,form button.gold svg *{color:#075337!important}
   background:#06452e!important;
   border-bottom:4px solid #fff!important;
 }
+
+
+/* White Amana brand name on the green header */
+.site-header .brand,
+.site-header .brand-name,
+.site-header .brand-name b{
+  color:#fff!important;
+}
+.site-header .brand-name small{
+  color:#e8f2ec!important;
+}
