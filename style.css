@@ -225,3 +225,44 @@ button.gold svg *,form button.gold svg *{color:#075337!important}
   color:#fff!important;
   border:1px solid #075337!important;
 }
+
+
+/* Readability and navigation recovery */
+#app, #app h1, #app h2, #app h3, #app p, #app label, #app .card {
+  color:#17251d;
+}
+#app .mute, #app small, #app .empty-state {
+  color:#526357!important;
+}
+#app .ticket {
+  color:#17251d!important;
+  background:#fffefa!important;
+}
+#app .ticket .mute {
+  color:#526357!important;
+}
+#app form:not(#auth) {
+  color:#17251d!important;
+}
+#app form:not(#auth) label,
+#app form:not(#auth) p {
+  color:#17251d!important;
+}
+#app form:not(#auth) input,
+#app form:not(#auth) select,
+#app form:not(#auth) textarea {
+  color:#17251d!important;
+  background:#fff!important;
+}
+#app button:not(.primary):not(.gold):not(.search-submit):not(.login-link) {
+  color:#075337;
+}
+#app button:focus-visible, #app a:focus-visible {
+  outline:3px solid #c49c4e!important;
+  outline-offset:3px!important;
+}
+@media(max-width:600px){
+  .mobile-nav{z-index:30!important}
+  #app{padding-bottom:24px}
+  #app .row button{min-height:42px}
+}
