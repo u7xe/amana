@@ -129,7 +129,7 @@ if(gate())return;
 if((view==="item"||view==="edit")&&!find(open))view="lost";
 render()
 }
-document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b||b.type==="submit"&&b.form)return;const d=b.dataset;
+document.addEventListener("click",async e=>{const b=e.target.closest("button,[data-go]");if(!b||b.type==="submit"&&b.form)return;if(b.tagName==="A")e.preventDefault();const d=b.dataset;
 if(b.id==="out"){await sb.auth.signOut();return location.reload()}
 if(d.mode){mode=d.mode;gate()}
 else if(d.login){mode="in";if(!me){gate();scrollTo({top:document.querySelector("#app").offsetTop-80,behavior:"smooth"})}else{view="mine";refresh()}}
