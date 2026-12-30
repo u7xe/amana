@@ -79,7 +79,7 @@ if(view==="mine")h=(db.items.some(i=>i.by===me)?"<h2>إعلاناتي</h2>"+db.i
 $("#app").innerHTML=h;
 $(".mobile-nav").innerHTML=tabs.map(([k,v,p])=>`<button data-go="${k}" aria-pressed="${view===k}">${icon(p)}${v}${count(k)?`<span class="badge">${count(k)}</span>`:""}</button>`).join("");
 document.querySelectorAll(".top-nav button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.go===view)));
-$("#stats").hidden=!(lost||view==="found");$("#how").hidden=!(lost||view==="found");
+$("#stats").hidden=!(lost||view==="found");$("#how").hidden=!(lost||view==="found");$("#stat-items").textContent=db.items.length.toLocaleString("ar-MA");$("#stat-returned").textContent=db.items.filter(i=>i.done).length.toLocaleString("ar-MA");$("#stat-claims").textContent=db.claims.length.toLocaleString("ar-MA");
 }
 
 function photo(file,hide){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
@@ -106,14 +106,14 @@ if(paths.length){const{data}=await sb.storage.from("photos").createSignedUrls(pa
 i.sort((x,y)=>x.happened<y.happened?-1:1);
 db={items:i.map(x=>({...x,by:x.owner,when:local(x.happened),group:x.grp,path:x.photo,photo:urls[x.photo],extra:(x.photos||[]).map(p=>urls[p]).filter(Boolean),secret:sec.find(s=>s.item_id===x.id)?.secret})),
 claims:c.map(x=>({...x,item:x.item_id,msgs:m.filter(y=>y.claim_id===x.id).sort((x,y)=>x.id-y.id)}))};return true}
-function gate(){$("nav").hidden=!my?.verified||my.suspended;$("#out").hidden=!me;
+function gate(){$(".mobile-nav").hidden=!my?.verified||my.suspended;$("#out").hidden=!me;$(".login-link").hidden=!!me;
 if(!me){const up=mode==="up";$("#app").innerHTML=`<h2>مرحبا بك في أمانة</h2><div class="row"><button type="button" data-mode="in" aria-pressed="${!up}">دخول</button><button type="button" data-mode="up" aria-pressed="${up}">حساب جديد</button></div><form id="auth" class="card" novalidate>${up?'<label>الاسم<input name="name" maxlength="40" autocomplete="name"></label>':""}<label>البريد<input name="email" type="email" autocomplete="email"></label><label>كلمة السر (8 على الأقل)<input name="password" type="password" autocomplete="${up?"new-password":"current-password"}"></label><p id="err" class="tag f" role="alert"></p><button class="gold">${up?"إنشاء الحساب":"دخول"}</button></form>`;return true}
 if(my?.suspended){$("#app").innerHTML="<h2>حسابك موقوف</h2><p>تواصل مع المندوب.</p>";return true}
 if(!my?.verified){$("#app").innerHTML='<h2>حسابك ينتظر توثيق المندوب</h2><button data-go="lost">تحديث</button>';return true}}
 async function refresh(){if(me&&!await load())return;if(gate())return;if((view==="item"||view==="edit")&&!find(open))view="lost";render()}
 document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b||b.type==="submit"&&b.form)return;const d=b.dataset;
 if(b.id==="out"){await sb.auth.signOut();return location.reload()}
-if(d.mode){mode=d.mode;gate()}
+if(d.mode){mode=d.mode;gate()}\nelse if(d.login){mode="in";if(!me){gate();scrollTo({top:document.querySelector("#app").offsetTop-80,behavior:"smooth"})}else{view="mine";refresh()}}
 else if(d.add){form=d.add;view="add";render();scrollTo(0,0)}
 else if(d.go){if(d.go!==view){cat="";q=""}view=d.go;scrollTo(0,0);await refresh()}
 else if(d.open){open=d.open;view="item";scrollTo(0,0);await refresh()}
