@@ -277,3 +277,13 @@ button.gold svg *,form button.gold svg *{color:#075337!important}
   .page-tools{position:sticky;top:62px;z-index:12;background:#fbf6eb;padding:7px 0;margin:0 0 12px}
   .page-tools button{flex:1}
 }
+
+/* Final layout fixes */
+.search-panel{grid-template-columns:155px 1fr 2fr}
+.ticket{position:relative;min-width:0}
+.ticket .stub{position:relative;inset:auto;padding:10px 12px;margin:0;border-bottom:1px solid #e7e0d1}
+.ticket .stub .tag{display:inline-flex;align-items:center;max-width:100%;white-space:normal}
+.ticket .stub bdi{display:block;font-size:11px}
+.ticket h3{padding:8px 14px 0}
+@media(max-width:900px){.search-panel{grid-template-columns:1fr 1fr}.search-input{grid-column:span 2}}
+@media(max-width:600px){.ticket .stub{padding:8px}.ticket .stub .tag{font-size:11px}.ticket .stub bdi{font-size:10px}}
