@@ -156,9 +156,6 @@ else if(d.rate){if(await run(sb.from("ratings").insert({claim_id:d.rate,stars:+d
 else if(d.edit){view="edit";render();scrollTo(0,0)}
 else if(d.qr){$("#qr").innerHTML="";new QRCode($("#qr"),{text:location.href.split("#")[0]+"#"+open,width:180,height:180})}
 else if(d.verify){if(await run(sb.rpc("verify_user",{u:d.verify})))await refresh()}});
-const root=document.documentElement;
-try{const t=localStorage.getItem("amana-theme");if(t)root.dataset.theme=t}catch{}
-$("#theme").onclick=()=>{const dark=root.dataset.theme?root.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;root.dataset.theme=dark?"light":"dark";try{localStorage.setItem("amana-theme",root.dataset.theme)}catch{}};
 document.addEventListener("change",e=>{if(e.target.dataset.f){if(e.target.dataset.f==="cat"){cat=e.target.value.split("|")[0]}else{F[e.target.dataset.f]=e.target.value}limit=20;render();return}if(e.target.name!=="photo")return;const f=e.target.files[0],p=$("#preview");p.hidden=!f;if(f)p.src=URL.createObjectURL(f)});
 document.addEventListener("input",e=>{if(e.target.id==="q"){q=e.target.value;$("#list").innerHTML=list()}});
 document.addEventListener("submit",async e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f)),btn=e.submitter||f.querySelector("button");btn.disabled=true;
