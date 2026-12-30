@@ -113,11 +113,14 @@ if(!my?.verified){$("#app").innerHTML='<h2>حسابك ينتظر توثيق ال
 async function refresh(){if(me&&!await load())return;if(gate())return;if((view==="item"||view==="edit")&&!find(open))view="lost";render()}
 document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b||b.type==="submit"&&b.form)return;const d=b.dataset;
 if(b.id==="out"){await sb.auth.signOut();return location.reload()}
-if(d.mode){mode=d.mode;gate()}\nelse if(d.login){mode="in";if(!me){gate();scrollTo({top:document.querySelector("#app").offsetTop-80,behavior:"smooth"})}else{view="mine";refresh()}}
+if(d.mode){mode=d.mode;gate()}
+else if(d.login){mode="in";if(!me){gate();scrollTo({top:document.querySelector("#app").offsetTop-80,behavior:"smooth"})}else{view="mine";refresh()}}
 else if(d.add){form=d.add;view="add";render();scrollTo(0,0)}
 else if(d.go){if(d.go!==view){cat="";q=""}view=d.go;scrollTo(0,0);await refresh()}
 else if(d.open){open=d.open;view="item";scrollTo(0,0);await refresh()}
-else if("cat" in d){cat=d.cat;render()}\nelse if(d.clear){cat="";q="";F={faculty:"",area:"",days:"",done:""};render()}\nelse if(d.search){$("#list").innerHTML=list()}
+else if("cat" in d){cat=d.cat;render()}
+else if(d.clear){cat="";q="";F={faculty:"",area:"",days:"",done:""};render()}
+else if(d.search){$("#list").innerHTML=list()}
 else if(d.share){const i=find(d.share),text=`أمانة ${ref(i)}: ${i.kind==="found"?"وجدته":"ضائع"}، ${i.title}، ${i.place}`;
 if(navigator.share)navigator.share({text,url:location.href}).catch(()=>{});else navigator.clipboard?.writeText(text+" "+location.href).then(()=>say("نسخ النص"))}
 else if(d.del){if(!d.sure){d.sure=1;b.textContent="اضغط مرة أخرى للحذف";return}const i=find(d.del);
