@@ -140,3 +140,47 @@ button.gold svg circle,form button.gold svg circle{
 }
 button.primary svg *,button.search-submit svg *,button.login-link svg *,
 button.gold svg *,form button.gold svg *{color:#075337!important}
+
+
+/* Login and account-creation panel: high-contrast text on dark green */
+#app:has(form#auth) > h2{
+  color:#075337!important;
+}
+#app:has(form#auth) > .row button{
+  background:#075337!important;
+  color:#fff!important;
+  border:1px solid #075337!important;
+  font-weight:700!important;
+}
+#app:has(form#auth) > .row button[aria-pressed="true"]{
+  background:#06452e!important;
+  color:#fff!important;
+  border-color:#06452e!important;
+}
+#app form#auth{
+  background:#14251d!important;
+  color:#fff!important;
+  border:1px solid #14251d!important;
+}
+#app form#auth label,
+#app form#auth label *{
+  color:#fff!important;
+}
+#app form#auth input{
+  background:#fffdf7!important;
+  color:#17251d!important;
+  border:1px solid #d9e2d5!important;
+}
+#app form#auth input::placeholder{
+  color:#68766c!important;
+  opacity:1!important;
+}
+#app form#auth button[type="submit"],
+#app form#auth button.gold{
+  background:#075337!important;
+  color:#fff!important;
+  border-color:#075337!important;
+}
+#app form#auth #err{
+  color:#ffd5cf!important;
+}
