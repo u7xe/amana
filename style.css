@@ -96,3 +96,16 @@ form button,.gold{background:#075337!important;color:#fff!important;border-color
 .mobile-nav button{color:#17251d!important;background:transparent!important}
 .mobile-nav [aria-pressed=true]{background:#e8efe5!important;color:#075337!important}
 @media(max-width:600px){.top-nav{display:none!important}}
+
+/* Ensure readable white content on every dark-green control */
+button.primary,button.search-submit,button.login-link,button.gold,
+button[class*="primary"],button[class*="green"],button[class*="submit"],
+form button,.gold,.search-submit,.login-link{
+  color:#fff!important;
+}
+button.primary *,button.search-submit *,button.login-link *,button.gold *,
+button[class*="primary"] *,button[class*="green"] *,button[class*="submit"] *,
+form button *,.gold *,.search-submit *,.login-link *{
+  color:inherit!important;fill:currentColor!important;stroke:currentColor!important;
+}
+button:disabled,button[disabled]{opacity:.62}
