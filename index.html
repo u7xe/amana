@@ -9,10 +9,10 @@
 <link rel="stylesheet" href="style.css">
 </head><body>
 <header class="site-header">
-<a class="brand" href="#" data-go="lost"><span class="brand-mark">♙</span><span>أمانة</span></a>
+<a class="brand" href="#" data-go="lost"><span class="fsbm-mark" aria-label="FSBM">FSBM</span><span class="brand-name"><b>أمانة</b><small>منصة كلية العلوم بن مسيك</small></span></a>
 <nav class="top-nav" aria-label="التنقل الرئيسي">
 <button data-go="lost" aria-pressed="true">الرئيسية</button><button data-go="lost">المفقودات</button><button data-go="found">الموجودات</button><a href="#how">كيف تعمل؟</a>
-</nav><div class="head-actions"><button id="theme" type="button" aria-label="تبديل المظهر">◐</button><button id="out" hidden>تسجيل الخروج</button><button class="login-link" data-go="lost">♟ تسجيل الدخول</button></div>
+</nav><div class="head-actions"><button id="theme" type="button" aria-label="تبديل المظهر">◐</button><button id="out" hidden>تسجيل الخروج</button><button class="login-link" data-login="1">♟ تسجيل الدخول</button></div>
 </header>
 <section class="landing-hero">
 <div class="campus-art" aria-hidden="true"><div class="campus-building"><span>الجامعة</span></div><i class="palm p1"></i><i class="palm p2"></i></div>
@@ -21,7 +21,7 @@
 <div class="hero-object" aria-hidden="true"><div class="green-disc"></div><span class="keys">⚿</span><div class="student-card">🎓<b>بطاقة جامعية</b><small>▥ ▥ ▥ ▥ ▥</small></div></div>
 </section>
 <main id="app" class="page-content"></main>
-<section class="stats-strip" id="stats"><div><b>▥</b><span>جامعة واحدة موحدة</span></div><div><b>♟</b><span>مستخدمون نشطون</span><strong>+5K</strong></div><div><b>✓</b><span>معدل النجاح</span><strong>98%</strong></div><div><b>◆</b><span>آلاف الطلبات الناجحة</span><strong>+1.2K</strong></div></section>
+<section class="stats-strip" id="stats"><div><b>▥</b><span>الكلية</span><strong>FSBM</strong></div><div><b>♟</b><span>إعلانات منشورة</span><strong id="stat-items">—</strong></div><div><b>✓</b><span>أشياء تم إرجاعها</span><strong id="stat-returned">—</strong></div><div><b>◆</b><span>طلبات الاسترجاع</span><strong id="stat-claims">—</strong></div></section>
 <section id="how" class="how-section"><h2>✦ كيف تعمل المنصة؟</h2><div class="how-grid"><article><b>⌕　ابحث</b><p>عن الشيء المفقود أو الموجود</p></article><article><b>②　تواصل</b><p>مع صاحب الإعلان عبر المنصة</p></article><article><b>③　استرجع</b><p>شيئك بأمان وسهولة</p></article></div><p class="slogan">معاً .. لجامعة أكثر تنظيماً</p></section>
 <div id="toast" role="status" aria-live="polite"></div><nav class="mobile-nav" aria-label="الأقسام"></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="app.js"></script>
