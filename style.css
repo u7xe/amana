@@ -109,3 +109,18 @@ form button *,.gold *,.search-submit *,.login-link *{
   color:inherit!important;fill:currentColor!important;stroke:currentColor!important;
 }
 button:disabled,button[disabled]{opacity:.62}
+
+/* Keep icon marks dark green while button text stays white */
+button.primary,button.search-submit,button.login-link,button.gold,
+button[class*="primary"],button[class*="green"],button[class*="submit"],
+form button,.gold,.search-submit,.login-link{color:#fff!important}
+button.primary svg,button.search-submit svg,button.login-link svg,button.gold svg,
+button[class*="primary"] svg,button[class*="green"] svg,button[class*="submit"] svg,
+form button svg,.gold svg,.search-submit svg,.login-link svg{
+ color:#075337!important;fill:#075337!important;stroke:#075337!important
+}
+button.primary svg *,button.search-submit svg *,button.login-link svg *,button.gold svg *,
+button[class*="primary"] svg *,button[class*="green"] svg *,button[class*="submit"] svg *,
+form button svg *,.gold svg *,.search-submit svg *,.login-link svg *{
+ fill:#075337!important;stroke:#075337!important
+}
