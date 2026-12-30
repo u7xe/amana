@@ -37,7 +37,7 @@ return `<div class="card">ضائع: <b>${n(i=>i.kind==="lost"&&!i.done)}</b>، �
 
 <h3>سجل العمليات</h3>${extra.log.map(l=>`<div class="mute">${names[l.actor]||""}: ${{"items delete":"حذف إعلانا","claims update":"رد على طلب","profiles update":"غير حساب"}[l.action]||esc(l.action)} <bdi>${ago(l.at)}</bdi></div>`).join("")}`}
 function claimBox(c){
-const i=find(c.item),owner=i.by===me,other=db.claims.some(x=>x.item===c.item&&x.st==="ok");
+const i=find(c.item);if(!i)return "";const owner=i.by===me,other=db.claims.some(x=>x.item===c.item&&x.st==="ok");
 const step=c.st!=="ok"?1:i.done?3:2;
 let h=`<div class="card"><h3>${esc(i.title)}</h3>${c.st==="no"?"":`<ol class="steps">${["طلب","قبول","تسليم"].map((t,n)=>`<li class="${n<step?"on":""}">${t}</li>`).join("")}</ol>`}<div class="mute">طلب من ${names[c.by]}</div><p>${i.kind==="found"?"العلامة المميزة":"رسالة من وجده"}: ${esc(c.mark)}</p>`;
 if(c.st==="wait")h+=owner?`<div class="row">${other?"":`<button class="gold" data-ok="${c.id}">قبول</button>`}<button data-no="${c.id}">رفض</button></div>`:"<p>في انتظار الرد.</p>";
@@ -71,12 +71,14 @@ ${l?field("علامة مميزة سرية (تظهر لك وحدك)","secret"):`<
 <label>${l?"صورة قديمة له (اختيارية)":"صور الشيء (حتى 3)"}<input name="photo" type="file" accept="image/*" multiple></label><img id="preview" alt="معاينة الصورة" hidden>
 <p class="mute">لا تكتب أرقاما أو مبالغ. صور البطاقات والوثائق تطمس، والنقود لا تنشر صورتها.</p><button class="gold">انشر</button></form>`}
 if(view==="edit"){const i=find(open),inp=(label,name)=>`<label>${label}<input name="${name}" maxlength="120" value="${esc(i[name]||"")}"></label>`;
-h=`<h2>تعديل الإعلان</h2><form id="edit">${inp("الوصف","title")}${inp("اللون أو الماركة","color")}<label>المرفق<select name="area">${opts(areas,i.area,"غير محدد")}</select></label>${inp("المكان","place")}${i.kind==="found"?inp("سؤال التحقق","question")+inp("المكتب","office"):""}<button class="gold">حفظ</button><button type="button" data-open="${i.id}">إلغاء</button></form>`}
+h=`<p class="row"><button type="button" data-home="1">الرئيسية</button><button type="button" data-open="${i.id}">رجوع للتفاصيل</button></p><h2>تعديل الإعلان</h2><form id="edit">${inp("الوصف","title")}${inp("اللون أو الماركة","color")}<label>المرفق<select name="area">${opts(areas,i.area,"غير محدد")}</select></label>${inp("المكان","place")}${i.kind==="found"?inp("سؤال التحقق","question")+inp("المكتب","office"):""}<button class="gold">حفظ</button><button type="button" data-open="${i.id}">إلغاء</button></form>`}
 if(view==="item"){const i=find(open),mine=db.claims.filter(c=>c.item===open&&(c.by===me||i.by===me));
-h=`<p><button data-go="${i.kind}">رجوع</button></p>${card(i,true)}<div id="qr"></div><div class="row"><button data-share="${i.id}">مشاركة</button>${window.QRCode?'<button data-qr="1">رمز QR</button>':""}${i.by===me&&!i.done?'<button data-edit="1">تعديل</button>':""}${i.by!==me?`<button data-report="${i.id}">تبليغ</button>`:""}${i.by===me?`<button data-del="${i.id}">حذف إعلاني</button>`:""}</div>${i.by===me&&!i.done&&matches(i).length?"<h2>تطابقات محتملة</h2>"+matches(i).map(m=>card(m)).join(""):""}${mine.map(claimBox).join("")}`;
-if(i.by!==me&&!i.done&&!mine.length)h+=`<form id="claim" class="card"><label>${i.question?"سؤال التحقق: "+esc(i.question):i.kind==="found"?"علامة لا تظهر في الصورة":"أين وجدته وكيف يبدو؟"}<input name="mark" required minlength="4" maxlength="200"></label><button class="gold">${i.kind==="found"?"إرسال طلب التواصل (هذا الشيء لي)":"إرسال طلب التواصل (وجدت هذا الشيء)"}</button></form>`}
-if(view==="mine")h=(db.items.some(i=>i.by===me)?"<h2>إعلاناتي</h2>"+db.items.filter(i=>i.by===me).reverse().map(i=>card(i)).join(""):"")+"<h2>طلباتي</h2>"+(db.claims.filter(c=>c.by===me||find(c.item).by===me).map(claimBox).join("")||'<div class="card">لا توجد طلبات بعد.</div>');
+h=`<p class="row"><button data-go="${i.kind}">رجوع للقائمة</button><button data-home="1">الرئيسية</button><button data-refresh="1">تحديث</button></p>${card(i,true)}<div id="qr"></div><div class="row"><button data-share="${i.id}">مشاركة</button>${window.QRCode?'<button data-qr="1">رمز QR</button>':""}${i.by===me&&!i.done?'<button data-edit="1">تعديل</button>':""}${i.by!==me?`<button data-report="${i.id}">تبليغ</button>`:""}${i.by===me?`<button data-del="${i.id}">حذف إعلاني</button>`:""}</div>${i.by===me&&!i.done&&matches(i).length?"<h2>تطابقات محتملة</h2>"+matches(i).map(m=>card(m)).join(""):""}${mine.map(claimBox).join("")}`;
+if(i.by!==me&&!i.done&&!mine.some(c=>c.st==="wait"||c.st==="ok"))h+=`<form id="claim" class="card"><label>${i.question?"سؤال التحقق: "+esc(i.question):i.kind==="found"?"علامة لا تظهر في الصورة":"أين وجدته وكيف يبدو؟"}<input name="mark" required minlength="4" maxlength="200"></label><button class="gold">${i.kind==="found"?"إرسال طلب التواصل (هذا الشيء لي)":"إرسال طلب التواصل (وجدت هذا الشيء)"}</button></form>`}
+if(view==="mine")h=(db.items.some(i=>i.by===me)?"<h2>إعلاناتي</h2>"+db.items.filter(i=>i.by===me).reverse().map(i=>card(i)).join(""):"")+"<h2>طلباتي</h2>"+(db.claims.filter(c=>c.by===me||find(c.item)?.by===me).map(claimBox).join("")||'<div class="card">لا توجد طلبات بعد.</div>');
+if(!["add","edit","item"].includes(view))h='<div class="page-tools"><button type="button" data-refresh="1">تحديث</button><button type="button" data-home="1">الرئيسية</button></div>'+h;
 $("#app").innerHTML=h;
+const hero=document.querySelector(".landing-hero");if(hero)hero.hidden=!["lost","found"].includes(view);
 $(".mobile-nav").innerHTML=tabs.map(([k,v,p])=>`<button data-go="${k}" aria-pressed="${view===k}">${icon(p)}${v}${count(k)?`<span class="badge">${count(k)}</span>`:""}</button>`).join("");
 document.querySelectorAll(".top-nav button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.go===view)));
 $("#stats").hidden=!(lost||view==="found");$("#how").hidden=!(lost||view==="found");$("#stat-items").textContent=db.items.length.toLocaleString("ar-MA");$("#stat-returned").textContent=db.items.filter(i=>i.done).length.toLocaleString("ar-MA");$("#stat-claims").textContent=db.claims.length.toLocaleString("ar-MA");
@@ -91,7 +93,7 @@ const errs={user_already_exists:"هذا البريد مسجل، اختر «دخ�
 const local=t=>new Date(new Date(t)-new Date(t).getTimezoneOffset()*6e4).toISOString().slice(0,16);
 const waiting=()=>isDel&&pend.length?pend.map(p=>`<div class="card row">${names[p.id]}<button class="gold" data-verify="${p.id}">توثيق</button></div>`).join(""):"";
 const oops=(e,t)=>e.message?.includes("rate_limit")?"وصلت للحد المسموح، حاول لاحقا":t;
-async function run(p){const{error}=await p;if(error)say(oops(error,"تعذر تنفيذ العملية"));return !error}
+async function run(p){try{const{error}=await p;if(error){say(oops(error,"تعذر تنفيذ العملية"));return false}return true}catch{say("تعذر الاتصال، تحقق من الشبكة وحاول مجددا");return false}}
 let channel,timer;
 const soft=()=>{if(me&&view!=="add"&&view!=="edit"&&!document.activeElement.matches("input,select")&&![...document.querySelectorAll("#app input:not([type=search])")].some(x=>x.value)&&!document.querySelector("[data-sure]"))refresh()};
 function live(){if(me&&!channel)channel=sb.channel("amana").on("postgres_changes",{event:"*",schema:"public"},()=>{clearTimeout(timer);timer=setTimeout(soft,500)}).subscribe()}
@@ -141,7 +143,7 @@ else if(d.clear){cat="";q="";F={faculty:"",area:"",days:"",done:""};render()}
 else if(d.search){$("#list").innerHTML=list()}
 else if(d.share){const i=find(d.share),text=`أمانة ${ref(i)}: ${i.kind==="found"?"وجدته":"ضائع"}، ${i.title}، ${i.place}`;
 if(navigator.share)navigator.share({text,url:location.href}).catch(()=>{});else navigator.clipboard?.writeText(text+" "+location.href).then(()=>say("نسخ النص"))}
-else if(d.del){if(!d.sure){d.sure=1;b.textContent="اضغط مرة أخرى للحذف";return}const i=find(d.del);
+else if(d.del){if(!d.sure){d.sure=1;b.dataset.sure="1";b.textContent="اضغط مرة أخرى للحذف";return}const i=find(d.del);
 if(await run(sb.from("items").delete().eq("id",i.id))){const old=[i.path,...i.photos||[]].filter(Boolean);if(old.length)await sb.storage.from("photos").remove(old);view=i.kind;await refresh();say("تم الحذف")}}
 else if(d.ok||d.no){if(await run(sb.rpc("answer_claim",{c:d.ok||d.no,ok:!!d.ok})))await refresh()}
 else if(d.done){if(await run(sb.rpc("confirm_claim",{c:d.done})))await refresh()}
