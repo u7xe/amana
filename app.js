@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s);
-const cats={card:"بطاقة طالب",id:"بطاقة وطنية أو بنكية",money:"نقود",papers:"وثائق",phone:"هاتف",other:"شيء آخر"};
+const cats={card:"بطاقة طالب",id:"بطاقة وطنية أو بنكية",money:"نقود",papers:"وثائق",phone:"هاتف",other:"أشياء أخرى"};
 const icon=p=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
 const tabs=[["lost","ضائع","M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l4 4"],["found","وجدته","M4 12l5 5L20 6"],["delegate","المندوب","M4 10v4h3l9 5V5l-9 5zM19 9v6"],["mine","طلباتي","M4 5h16v11H9l-5 4z"]];
 const sb=supabase.createClient("https://egekufteykxvgpgxwmbd.supabase.co","sb_publishable_Ah9Y4m6a4_E0Mp1TNJqa-Q_umoHLfoM");
@@ -18,23 +18,23 @@ const match=i.by===me&&!i.done&&matches(i).length;
 return `<article class="card ticket ${i.kind}"><div class="stub">${icon(catIcon[i.cat])}<span class="tag ${i.kind==="found"?"f":""}">${i.done?"تم التسليم":i.kind==="found"?"وجدته":"ضائع"} · ${cats[i.cat]}${dels.has(i.by)?" · نداء المندوب":""}</span><bdi class="mute">${ref(i)}</bdi></div>
 <h3>${esc(i.title)}</h3>${i.photo?`<img src="${esc(i.photo)}" alt="صورة ${esc(i.title)}">`:""}${full?(i.extra||[]).map(u=>`<img src="${esc(u)}" alt="صورة إضافية">`).join(""):""}
 <div class="mute">${i.color?"اللون أو الماركة: "+esc(i.color):""}</div>${i.secret&&i.by===me?`<div class="mute">علامتك السرية: ${esc(i.secret)}</div>`:""}
-<div class="mute">${i.kind==="lost"?"آخر مكان: ":"وجد في: "}${esc([i.faculty,i.area,i.place].filter(Boolean).join("، "))} · <bdi>${esc(full?i.when.replace("T"," "):ago(i.when))}</bdi> · نشره ${names[i.by]}${returned(i.by)?" ★\u00a0أمين\u00a0"+returned(i.by):""}${i.group?" · "+esc(i.group):""}</div>
+<div class="mute">${i.kind==="lost"?"آخر مكان: ":"وجد في: "}${esc([i.area,i.place].filter(Boolean).join("، "))} · <bdi>${esc(full?i.when.replace("T"," "):ago(i.when))}</bdi> · نشره ${names[i.by]}${returned(i.by)?" ★\u00a0أمين\u00a0"+returned(i.by):""}${i.group?" · "+esc(i.group):""}</div>
 ${i.kind==="found"?`<div class="mute">${i.holder==="admin"?"هو عند الإدارة"+(i.office?": "+esc(i.office):""):"هو عند من وجده"}</div>`:""}
 ${match?'<p class="tag f">هناك تطابق محتمل، افتح التفاصيل.</p>':""}
 ${full?"":`<p><button data-open="${i.id}">التفاصيل</button></p>`}</article>`}
 
 const areas=["مدرج","قاعة","مكتبة","مقصف","ملعب","إدارة","خارج المباني"];
-let F={faculty:"",area:"",days:"",done:""},limit=20,extra={people:[],fac:[],rep:[],log:[]};
+let F={area:"",days:"",done:""},limit=20,extra={people:[],fac:[],rep:[],log:[]};
 const opts=(list,sel,first)=>`<option value="">${first}</option>`+list.map(x=>`<option value="${esc(x)}" ${x===sel?"selected":""}>${esc(x)}</option>`).join("");
 const pick=(k,list,first)=>`<select data-f="${k}" aria-label="${first}">${opts(list,F[k],first)}</select>`;
 function list(){
-const r=db.items.filter(i=>i.kind===view&&i.done===!!F.done&&(!cat||i.cat===cat)&&(!F.faculty||i.faculty===F.faculty)&&(!F.area||i.area===F.area)&&(!F.days||Date.now()-new Date(i.happened)<F.days*864e5)&&[i.title,i.color,i.place,i.faculty].join(" ").toLowerCase().includes(q.toLowerCase())).reverse();
+const r=db.items.filter(i=>i.kind===view&&i.done===!!F.done&&(!cat||i.cat===cat)&&(!F.area||i.area===F.area)&&(!F.days||Date.now()-new Date(i.happened)<F.days*864e5)&&[i.title,i.color,i.place].join(" ").toLowerCase().includes(q.toLowerCase())).reverse();
 return r.slice(0,limit).map(i=>card(i)).join("")+(r.length>limit?'<p><button data-more="1">عرض المزيد</button></p>':"")||'<div class="card">لا توجد إعلانات بهذه المواصفات.</div>'}
 function dash(){const n=f=>db.items.filter(f).length;
 return `<div class="card">ضائع: <b>${n(i=>i.kind==="lost"&&!i.done)}</b>، وجد: <b>${n(i=>i.kind==="found"&&!i.done)}</b>، رجع: <b>${n(i=>i.done)}</b>${extra.rat.length?"، التقييم: <b>"+(extra.rat.reduce((t,x)=>t+x.stars,0)/extra.rat.length).toFixed(1)+"</b> من 5":""}</div>
 <h3>الحسابات</h3>${extra.people.filter(p=>p.id!==me).sort((a,b)=>a.verified-b.verified).map(p=>`<div class="card row">${names[p.id]}<span class="mute">${p.role==="admin"?"مسؤول":p.role==="delegate"?"مندوب":p.suspended?"موقوف":p.verified?"موثق":"ينتظر"}</span>${p.verified?"":`<button class="gold" data-verify="${p.id}">توثيق</button>`}${my.role==="admin"&&p.role!=="admin"&&p.verified&&!p.suspended?`<button data-role="${p.id}" data-r="${p.role==="student"?"delegate":"student"}">${p.role==="student"?"اجعله مندوبا":"أزل صفة المندوب"}</button>`:""}${p.role!=="student"?"":`<button data-suspend="${p.id}" data-s="${p.suspended?"":1}">${p.suspended?"رفع الإيقاف":"إيقاف"}</button>`}</div>`).join("")}
 <h3>التبليغات</h3>${[...new Set(extra.rep.map(x=>x.item_id))].map(id=>find(id)?card(find(id)):"").join("")||'<p class="mute">لا توجد.</p>'}
-<h3>الكليات والمؤسسات</h3><form id="fac"><input name="name" required maxlength="80" aria-label="اسم الكلية" placeholder="أضف كلية أو مؤسسة"><button>إضافة</button></form><div class="chips">${extra.fac.map(f=>`<button data-delfac="${esc(f)}">${esc(f)} ×</button>`).join("")}</div>
+
 <h3>سجل العمليات</h3>${extra.log.map(l=>`<div class="mute">${names[l.actor]||""}: ${{"items delete":"حذف إعلانا","claims update":"رد على طلب","profiles update":"غير حساب"}[l.action]||esc(l.action)} <bdi>${ago(l.at)}</bdi></div>`).join("")}`}
 function claimBox(c){
 const i=find(c.item),owner=i.by===me,other=db.claims.some(x=>x.item===c.item&&x.st==="ok");
@@ -54,7 +54,7 @@ const lost=view==="lost";
 if(lost||view==="found"){
 const openItems=db.items.filter(i=>i.kind===view&&!i.done&&(!cat||i.cat===cat)&&(!F.faculty||i.faculty===F.faculty)&&[i.title,i.color,i.place,i.faculty].join(" ").toLowerCase().includes(q.toLowerCase())).sort((a,b)=>new Date(b.happened)-new Date(a.happened));
 const back=db.items.filter(i=>i.done).length;
-h=`<section class="search-panel"><button class="search-submit" type="button" data-search="1">بحث　⌕</button>${pick("faculty",extra.fac,"كل الكليات")}<select data-f="cat" aria-label="التصنيفات">${opts(Object.entries(cats).map(([k,v])=>k+"|"+v),cat?cat+"|"+cats[cat]:"","كل التصنيفات")}</select><label class="search-input"><span>⌕</span><input id="q" type="search" aria-label="بحث" placeholder="ابحث عن عنصر..." value="${esc(q)}"></label></section>
+h=`<section class="search-panel"><button class="search-submit" type="button" data-search="1">بحث　⌕</button><select data-f="cat" aria-label="التصنيفات">${opts(Object.entries(cats).map(([k,v])=>k+"|"+v),cat?cat+"|"+cats[cat]:"","كل التصنيفات")}</select><label class="search-input"><span>⌕</span><input id="q" type="search" aria-label="بحث" placeholder="ابحث عن عنصر..." value="${esc(q)}"></label></section>
 <section class="section-heading"><h2>✦ أحدث الإعلانات</h2><button data-clear="1">عرض الكل ←</button></section>
 <div class="announcement-grid" id="list">${openItems.length?openItems.slice(0,limit).map(i=>card(i)).join(""):'<div class="empty-state">لا توجد إعلانات حالياً.</div>'}${openItems.length>limit?'<button data-more="1">عرض المزيد</button>':""}</div>
 <section class="quick-actions"><button data-add="lost">＋ أبلغ عن شيء مفقود</button><button data-add="found">＋ أضف شيئاً وجدته</button><span>${back} أمانة تم إرجاعها لأصحابها</span></section>`;
@@ -64,14 +64,14 @@ if(view==="add"){const l=form==="lost",field=(label,name,extra="")=>`<label>${la
 h=`<p><button data-go="${form}">رجوع</button></p><h2>${l?"إعلان عن شيء ضائع":isDel?"نداء عن شيء موجود":"إعلان عن شيء موجود"}</h2><form id="add"><input type="hidden" name="kind" value="${form}">
 <label>النوع<select name="cat">${Object.entries(cats).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label>
 ${field(l?"ماذا ضاع؟":"ماذا وجدت؟","title","required")}${field("اللون أو الماركة","color")}
-<label>الكلية أو المؤسسة<select name="faculty">${opts(extra.fac,"","غير محدد")}</select></label><label>المرفق<select name="area">${opts(areas,"","غير محدد")}</select></label>
+<label>المرفق<select name="area">${opts(areas,"","غير محدد")}</select></label>
 ${field(l?"آخر مكان رأيته فيه":"أين وجدته؟","place",'required list="places"')}<datalist id="places">${["المكتبة","المدرج","المقصف","قاعة الدروس","الإدارة","محطة الحافلة"].map(p=>`<option value="${p}">`).join("")}</datalist>
 ${field(l?"متى رأيته آخر مرة؟":"متى وجدته؟","when",`type="datetime-local" required max="${new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16)}"`)}
 ${l?field("علامة مميزة سرية (تظهر لك وحدك)","secret"):`<label>أين هو الآن<select name="holder"><option value="me">عندي</option><option value="admin">عند الإدارة</option></select></label>${field("أي مكتب؟ (إن كان عند الإدارة)","office")}${field("سؤال تحقق لمن يطلبه (اختياري)","question")}${isDel?field("الشعبة أو الفوج","group"):""}`}
 <label>${l?"صورة قديمة له (اختيارية)":"صور الشيء (حتى 3)"}<input name="photo" type="file" accept="image/*" multiple></label><img id="preview" alt="معاينة الصورة" hidden>
 <p class="mute">لا تكتب أرقاما أو مبالغ. صور البطاقات والوثائق تطمس، والنقود لا تنشر صورتها.</p><button class="gold">انشر</button></form>`}
 if(view==="edit"){const i=find(open),inp=(label,name)=>`<label>${label}<input name="${name}" maxlength="120" value="${esc(i[name]||"")}"></label>`;
-h=`<h2>تعديل الإعلان</h2><form id="edit">${inp("الوصف","title")}${inp("اللون أو الماركة","color")}<label>الكلية<select name="faculty">${opts(extra.fac,i.faculty,"غير محدد")}</select></label><label>المرفق<select name="area">${opts(areas,i.area,"غير محدد")}</select></label>${inp("المكان","place")}${i.kind==="found"?inp("سؤال التحقق","question")+inp("المكتب","office"):""}<button class="gold">حفظ</button><button type="button" data-open="${i.id}">إلغاء</button></form>`}
+h=`<h2>تعديل الإعلان</h2><form id="edit">${inp("الوصف","title")}${inp("اللون أو الماركة","color")}<label>المرفق<select name="area">${opts(areas,i.area,"غير محدد")}</select></label>${inp("المكان","place")}${i.kind==="found"?inp("سؤال التحقق","question")+inp("المكتب","office"):""}<button class="gold">حفظ</button><button type="button" data-open="${i.id}">إلغاء</button></form>`}
 if(view==="item"){const i=find(open),mine=db.claims.filter(c=>c.item===open&&(c.by===me||i.by===me));
 h=`<p><button data-go="${i.kind}">رجوع</button></p>${card(i,true)}<div id="qr"></div><div class="row"><button data-share="${i.id}">مشاركة</button>${window.QRCode?'<button data-qr="1">رمز QR</button>':""}${i.by===me&&!i.done?'<button data-edit="1">تعديل</button>':""}${i.by!==me?`<button data-report="${i.id}">تبليغ</button>`:""}${i.by===me?`<button data-del="${i.id}">حذف إعلاني</button>`:""}</div>${i.by===me&&!i.done&&matches(i).length?"<h2>تطابقات محتملة</h2>"+matches(i).map(m=>card(m)).join(""):""}${mine.map(claimBox).join("")}`;
 if(i.by!==me&&!i.done&&!mine.length)h+=`<form id="claim" class="card"><label>${i.question?"سؤال التحقق: "+esc(i.question):i.kind==="found"?"علامة لا تظهر في الصورة":"أين وجدته وكيف يبدو؟"}<input name="mark" required minlength="4" maxlength="200"></label><button class="gold">${i.kind==="found"?"هذا لي":"وجدته"}</button></form>`}
@@ -152,8 +152,8 @@ if(error)return fail(errs[error.code]||"خطأ: "+(error.code||error.message));
 if(!data.session)return fail("يلزم تأكيد البريد. طفي Confirm email في Supabase");
 me=data.user.id;await refresh();live()}
 else if(f.id==="edit"){if(!v.title.trim()||!v.place.trim())return say("اكتب الوصف والمكان");
-if(await run(sb.from("items").update({title:v.title,color:v.color,place:v.place,faculty:v.faculty||null,area:v.area||null,question:v.question||null,office:v.office||null}).eq("id",open))){view="item";await refresh();say("تم الحفظ")}}
-else if(f.id==="fac"){if(await run(sb.from("faculties").insert({name:v.name.trim()})))await refresh()}
+if(await run(sb.from("items").update({title:v.title,color:v.color,place:v.place,area:v.area||null,question:v.question||null,office:v.office||null}).eq("id",open))){view="item";await refresh();say("تم الحفظ")}}
+
 else if(f.id==="add"){if(!v.title.trim()||!v.place.trim()||!v.when)return say("اكتب الوصف والمكان والوقت");
 if(!f.dataset.dup&&db.items.some(i=>!i.done&&i.kind===v.kind&&i.cat===v.cat&&i.title.trim()===v.title.trim())){f.dataset.dup=1;return say("يوجد إعلان مشابه، اضغط «انشر» مرة أخرى للتأكيد")}
 const paths=[];
