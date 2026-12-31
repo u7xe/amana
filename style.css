@@ -287,3 +287,21 @@ button.gold svg *,form button.gold svg *{color:#075337!important}
 .ticket h3{padding:8px 14px 0}
 @media(max-width:900px){.search-panel{grid-template-columns:1fr 1fr}.search-input{grid-column:span 2}}
 @media(max-width:600px){.ticket .stub{padding:8px}.ticket .stub .tag{font-size:11px}.ticket .stub bdi{font-size:10px}}
+
+
+/* Consistent icon visibility and strong button-label contrast */
+.ticket .stub{display:flex!important;align-items:center;gap:9px}
+.ticket .stub svg{display:block!important;flex:0 0 22px;width:22px;height:22px;padding:3px;border-radius:7px;background:#eee9dc;color:#17251d!important;fill:none!important;stroke:#17251d!important;stroke-width:2.2!important}
+.ticket .stub svg path{fill:none!important;stroke:#17251d!important}
+button.primary,button.search-submit,button.login-link,button.gold,form button.gold{
+  color:#fff!important;font-weight:800!important
+}
+button.primary svg,button.search-submit svg,button.login-link svg,button.gold svg,form button.gold svg{
+  display:inline-block!important;flex:0 0 20px;width:20px;height:20px;padding:3px;
+  border-radius:6px;background:#f2eee3;color:#17251d!important;
+  fill:none!important;stroke:#17251d!important;stroke-width:2.2!important
+}
+button.primary svg *,button.search-submit svg *,button.login-link svg *,button.gold svg *,form button.gold svg *{
+  fill:none!important;stroke:#17251d!important
+}
+#app button{font-weight:700}
