@@ -1,4 +1,5 @@
 const $=s=>document.querySelector(s);
+$("#app").style.paddingBottom="110px";
 const cats={card:"بطاقة طالب",id:"بطاقة وطنية أو بنكية",money:"نقود",papers:"وثائق",phone:"هاتف",other:"أشياء أخرى"};
 const icon=p=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
 const tabs=[["lost","ضائع","M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l4 4"],["found","وجدته","M4 12l5 5L20 6"],["mine","طلباتي","M4 5h16v11H9l-5 4z"]];
@@ -67,7 +68,8 @@ h=`<p class="row"><button data-go="${form}">رجوع للقائمة</button><but
 ${field(l?"ماذا ضاع؟":"ماذا وجدت؟","title","required")}${field("اللون أو الماركة","color")}
 <label>المرفق<select name="area">${opts(areas,"","غير محدد")}</select></label>
 ${field(l?"آخر مكان رأيته فيه":"أين وجدته؟","place",'required list="places"')}<datalist id="places">${["المكتبة","المدرج","المقصف","قاعة الدروس","الإدارة","محطة الحافلة"].map(p=>`<option value="${p}">`).join("")}</datalist>
-${field(l?"متى رأيته آخر مرة؟":"متى وجدته؟","when",`type="datetime-local" required max="${new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16)}"`)}
+<label>${l?"في أي يوم رأيته آخر مرة؟":"في أي يوم وجدته؟"}<input name="day" type="date" required value="${local(Date.now()).slice(0,10)}" max="${local(Date.now()).slice(0,10)}"></label>
+<label>على أي ساعة تقريبا؟<select name="time" required><option value="">اختر الساعة</option>${[...Array(48)].map((_,n)=>{const t=String(n>>1).padStart(2,"0")+":"+(n%2?"30":"00");return `<option>${t}</option>`}).join("")}</select></label>
 ${l?field("علامة مميزة سرية (تظهر لك وحدك)","secret"):`<label>أين هو الآن<select name="holder"><option value="me">عندي</option><option value="admin">عند الإدارة</option></select></label>${field("أي مكتب؟ (إن كان عند الإدارة)","office")}${field("سؤال تحقق لمن يطلبه (اختياري)","question")}${""}`}
 <label>${l?"صورة قديمة له (اختيارية)":"صور الشيء (حتى 3)"}<input name="photo" type="file" accept="image/*" multiple></label><img id="preview" alt="معاينة الصورة" hidden>
 <p class="mute">لا تكتب أرقاما أو مبالغ. صور البطاقات والوثائق تطمس، والنقود لا تنشر صورتها.</p><button class="gold">انشر</button></form>`}
@@ -185,7 +187,7 @@ me=data.user.id;await refresh();live()}
 else if(f.id==="edit"){const owned=find(open);if(!owned||owned.by!==me||owned.done){say("لا يمكنك تعديل إعلان لا تملكه");view="item";await refresh();return}if(!v.title.trim()||!v.place.trim())return say("اكتب الوصف والمكان");
 if(await run(sb.from("items").update({title:v.title,color:v.color,place:v.place,area:v.area||null,question:v.question||null,office:v.office||null}).eq("id",open).eq("owner",me).eq("done",false))){view="item";await refresh();say("تم الحفظ")}}
 
-else if(f.id==="add"){if(!v.title.trim()||!v.place.trim()||!v.when)return say("اكتب الوصف والمكان والوقت");
+else if(f.id==="add"){if(!v.day||!v.time)return say("اختر اليوم والساعة");v.when=v.day+"T"+v.time;if(new Date(v.when)>Date.now())return say("هذا الوقت لم يأت بعد");if(!v.title.trim()||!v.place.trim()||!v.when)return say("اكتب الوصف والمكان والوقت");
 if(!f.dataset.dup&&db.items.some(i=>!i.done&&i.kind===v.kind&&i.cat===v.cat&&i.title.trim()===v.title.trim())){f.dataset.dup=1;return say("يوجد إعلان مشابه، اضغط «انشر» مرة أخرى للتأكيد")}
 const paths=[];
 for(const file of v.cat==="money"?[]:[...f.elements.photo.files].slice(0,3)){const path=`${me}/${crypto.randomUUID()}.jpg`;
