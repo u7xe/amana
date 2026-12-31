@@ -143,8 +143,8 @@ else if(d.clear){cat="";q="";F={faculty:"",area:"",days:"",done:""};render()}
 else if(d.search){$("#list").innerHTML=list()}
 else if(d.share){const i=find(d.share),text=`أمانة ${ref(i)}: ${i.kind==="found"?"وجدته":"ضائع"}، ${i.title}، ${i.place}`;
 if(navigator.share)navigator.share({text,url:location.href}).catch(()=>{});else navigator.clipboard?.writeText(text+" "+location.href).then(()=>say("نسخ النص"))}
-else if(d.del){if(!d.sure){d.sure=1;b.dataset.sure="1";b.textContent="اضغط مرة أخرى للحذف";return}const i=find(d.del);
-if(await run(sb.from("items").delete().eq("id",i.id))){const old=[i.path,...i.photos||[]].filter(Boolean);if(old.length)await sb.storage.from("photos").remove(old);view=i.kind;await refresh();say("تم الحذف")}}
+else if(d.del){const i=find(d.del);if(!i||i.by!==me){say("لا يمكنك حذف إعلان لا تملكه");return}if(!d.sure){d.sure=1;b.dataset.sure="1";b.textContent="اضغط مرة أخرى للحذف";return}
+if(await run(sb.from("items").delete().eq("id",i.id).eq("owner",me))){const old=[i.path,...i.photos||[]].filter(Boolean);if(old.length)await sb.storage.from("photos").remove(old);view=i.kind;await refresh();say("تم الحذف")}}
 else if(d.ok||d.no){if(await run(sb.rpc("answer_claim",{c:d.ok||d.no,ok:!!d.ok})))await refresh()}
 else if(d.done){if(await run(sb.rpc("confirm_claim",{c:d.done})))await refresh()}
 else if(d.more){limit+=20;render()}
@@ -153,7 +153,7 @@ else if(d.suspend){if(await run(sb.rpc("set_suspended",{u:d.suspend,s:!!d.s})))a
 else if(d.delfac){if(await run(sb.from("faculties").delete().eq("name",d.delfac)))await refresh()}
 else if(d.role){if(await run(sb.rpc("set_role",{u:d.role,r:d.r})))await refresh()}
 else if(d.rate){if(await run(sb.from("ratings").insert({claim_id:d.rate,stars:+d.stars})))await refresh()}
-else if(d.edit){view="edit";render();scrollTo(0,0)}
+else if(d.edit){const i=find(open);if(!i||i.by!==me||i.done){say("لا يمكنك تعديل إعلان لا تملكه");view="item";await refresh();return}view="edit";render();scrollTo(0,0)}
 else if(d.qr){$("#qr").innerHTML="";new QRCode($("#qr"),{text:location.href.split("#")[0]+"#"+open,width:180,height:180})}
 else if(d.verify){if(await run(sb.rpc("verify_user",{u:d.verify})))await refresh()}});
 document.addEventListener("change",e=>{if(e.target.dataset.f){if(e.target.dataset.f==="cat"){cat=e.target.value.split("|")[0]}else{F[e.target.dataset.f]=e.target.value}limit=20;render();return}if(e.target.name!=="photo")return;const f=e.target.files[0],p=$("#preview");p.hidden=!f;if(f)p.src=URL.createObjectURL(f)});
@@ -168,8 +168,8 @@ const{data,error}=up?await sb.auth.signUp({...c,options:{data:{name:v.name.trim(
 if(error)return fail(errs[error.code]||"خطأ: "+(error.code||error.message));
 if(!data.session)return fail("يلزم تأكيد البريد. طفي Confirm email في Supabase");
 me=data.user.id;await refresh();live()}
-else if(f.id==="edit"){if(!v.title.trim()||!v.place.trim())return say("اكتب الوصف والمكان");
-if(await run(sb.from("items").update({title:v.title,color:v.color,place:v.place,area:v.area||null,question:v.question||null,office:v.office||null}).eq("id",open))){view="item";await refresh();say("تم الحفظ")}}
+else if(f.id==="edit"){const owned=find(open);if(!owned||owned.by!==me||owned.done){say("لا يمكنك تعديل إعلان لا تملكه");view="item";await refresh();return}if(!v.title.trim()||!v.place.trim())return say("اكتب الوصف والمكان");
+if(await run(sb.from("items").update({title:v.title,color:v.color,place:v.place,area:v.area||null,question:v.question||null,office:v.office||null}).eq("id",open).eq("owner",me).eq("done",false))){view="item";await refresh();say("تم الحفظ")}}
 
 else if(f.id==="add"){if(!v.title.trim()||!v.place.trim()||!v.when)return say("اكتب الوصف والمكان والوقت");
 if(!f.dataset.dup&&db.items.some(i=>!i.done&&i.kind===v.kind&&i.cat===v.cat&&i.title.trim()===v.title.trim())){f.dataset.dup=1;return say("يوجد إعلان مشابه، اضغط «انشر» مرة أخرى للتأكيد")}
