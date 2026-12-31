@@ -389,3 +389,55 @@ body{background:#0d2118!important;color:#fff!important}
 .student-card{background:#173729!important;color:#fff!important}
 .student-card b,.student-card small{color:#fff!important}
 .slogan{color:#fff!important}
+
+
+/* Restore the original light main canvas while keeping green action buttons */
+:root{
+  color-scheme:light!important;
+  --bg:#ffffff!important;
+  --card:#ffffff!important;
+  --ink:#17251d!important;
+  --mute:#68766c!important;
+  --line:#e7e0d1!important;
+  --main:#075337!important;
+  --main-dark:#06452e!important;
+  --main-soft:#e8efe5!important;
+}
+html,body{background:#fff!important;color:#17251d!important}
+.page-content,.wrap{background:#fff!important;color:#17251d!important}
+.landing-hero{background:linear-gradient(90deg,#e9e6d6,#fff8eb 48%,#f7f0df)!important;color:#17251d!important}
+.hero-copy h1{color:#075337!important}
+.hero-copy p{color:#17251d!important}
+.search-panel,.ticket,.empty-state,.page-tools,.how-grid article,.stats-strip,
+#app .card,#app .ticket{
+  background:#fff!important;color:#17251d!important;border-color:#e7e0d1!important
+}
+#app,#app h1,#app h2,#app h3,#app p,#app label,#app .card,
+#app .mute,#app small,#app .empty-state,#app .ticket,#app .ticket .mute,
+.section-heading h2,.how-section h2,.how-grid article,.how-grid article p,
+.stats-strip,.stats-strip span,.stats-strip strong,.quick-actions span,
+.page-tools button,.section-heading button{
+  color:#17251d!important
+}
+#app input,#app select,#app textarea,.search-panel select,.search-input,.search-input input{
+  background:#fff!important;color:#17251d!important;border-color:#c9d4c9!important
+}
+#app input::placeholder,#app textarea::placeholder,.search-input input::placeholder{
+  color:#68766c!important
+}
+.how-grid article{background:#f8f0e3!important}
+.stats-strip{background:#e8eddf!important;color:#123b28!important}
+.quick-actions button,.page-tools button,.section-heading button{
+  background:#fff!important;color:#075337!important;border-color:#cbd8cc!important
+}
+.mobile-nav{background:#fff!important;border-color:#e4dfd4!important}
+.mobile-nav button{color:#17251d!important}
+.mobile-nav [aria-pressed=true]{background:#e8efe5!important;color:#075337!important}
+#app form#auth{background:#fff!important;color:#17251d!important;border-color:#e7e0d1!important}
+#app form#auth label,#app form#auth label *{color:#17251d!important}
+#app form#auth input{background:#fff!important;color:#17251d!important}
+#app form#auth input::placeholder{color:#68766c!important}
+#app form#auth #err{color:#a34b43!important}
+.student-card{background:#f8f7f2!important;color:#16251c!important}
+.student-card b,.student-card small{color:#16251c!important}
+.slogan{color:#075337!important}
