@@ -160,7 +160,6 @@ else if(d.more){limit+=20;render()}
 else if(d.report){const{error}=await sb.from("reports").insert({item_id:d.report});say(error?"سبق أن بلغت عنه":"تم التبليغ")}
 else if(d.suspend){if(await run(sb.rpc("set_suspended",{u:d.suspend,s:!!d.s})))await refresh()}
 else if(d.delfac){if(await run(sb.from("faculties").delete().eq("name",d.delfac)))await refresh()}
-else 
 else if(d.rate){if(await run(sb.from("ratings").insert({claim_id:d.rate,stars:+d.stars})))await refresh()}
 else if(d.edit){const i=find(open);if(!i||i.by!==me||i.done){say("لا يمكنك تعديل إعلان لا تملكه");view="item";await refresh();return}view="edit";render();scrollTo(0,0)}
 else if(d.qr){$("#qr").innerHTML="";new QRCode($("#qr"),{text:location.href.split("#")[0]+"#"+open,width:180,height:180})}
