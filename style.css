@@ -659,3 +659,23 @@ html,body,.page-content,.wrap{background:#fff!important;color:#17251d!important}
 .mobile-nav{background:#fff!important}
 .mobile-nav button{color:#17251d!important}
 .mobile-nav [aria-pressed="true"]{background:#e8efe5!important;color:#075337!important}
+
+
+/* Student profile links and profile page */
+#app .profile-link{
+  display:inline!important;min-height:0!important;padding:0 2px!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  color:#075337!important;text-decoration:underline!important;
+  font:inherit!important;font-weight:800!important;cursor:pointer!important;
+}
+#app .profile-card{
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  gap:8px;padding:24px!important;border:1px solid #e7e0d1!important;
+  border-radius:18px!important;background:#fff!important;
+}
+#app .profile-avatar{
+  width:76px;height:76px;border-radius:50%;display:grid;place-items:center;
+  background:#e8efe5;color:#075337;font-size:32px;font-weight:800;
+  border:2px solid #cbd8cc;
+}
+#app .profile-card h2,#app .profile-card p{margin:0}
