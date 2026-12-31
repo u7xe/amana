@@ -59,7 +59,8 @@ h=`<section class="search-panel"><button class="search-submit" type="button" dat
 <div class="announcement-grid" id="list">${openItems.length?openItems.slice(0,limit).map(i=>card(i)).join(""):'<div class="empty-state">لا توجد إعلانات حالياً.</div>'}${openItems.length>limit?'<button data-more="1">عرض المزيد</button>':""}</div>
 <section class="quick-actions">${my?.verified?'<button data-add="lost">＋ أبلغ عن شيء مفقود</button><button data-add="found">＋ أضف شيئاً وجدته</button>':""}<span>${back} أمانة تم إرجاعها لأصحابها</span></section>`;
 }
-if(view==="admin"&&my?.role==="admin")h=dash();\nif(view==="profile"){const p=extra.people.find(x=>x.id===profileId);if(p){const posts=db.items.filter(i=>i.by===profileId);h=`<p><button type="button" data-home="1">رجوع للرئيسية</button></p><section class="card profile-card"><div class="profile-avatar">${esc((p.name||"?").trim().charAt(0))}</div><h2>${esc(p.name)}</h2><p class="mute">طالب بكلية العلوم بن مسيك · ${p.verified?"حساب موثق":"حساب غير موثق"}</p><p class="mute">${posts.length} إعلان · ${returned(profileId)} عملية استرجاع</p></section><h2>إعلانات ${esc(p.name)}</h2><div class="announcement-grid">${posts.filter(i=>!i.done).map(i=>card(i)).join("")||`<div class="empty-state">لا توجد إعلانات نشطة حالياً.</div>`}</div>`}else{view="lost"}}
+if(view==="admin"&&my?.role==="admin")h=dash();
+if(view==="profile"){const p=extra.people.find(x=>x.id===profileId);if(p){const posts=db.items.filter(i=>i.by===profileId);h=`<p><button type="button" data-home="1">رجوع للرئيسية</button></p><section class="card profile-card"><div class="profile-avatar">${esc((p.name||"?").trim().charAt(0))}</div><h2>${esc(p.name)}</h2><p class="mute">طالب بكلية العلوم بن مسيك · ${p.verified?"حساب موثق":"حساب غير موثق"}</p><p class="mute">${posts.length} إعلان · ${returned(profileId)} عملية استرجاع</p></section><h2>إعلانات ${esc(p.name)}</h2><div class="announcement-grid">${posts.filter(i=>!i.done).map(i=>card(i)).join("")||`<div class="empty-state">لا توجد إعلانات نشطة حالياً.</div>`}</div>`}else{view="lost"}}
 if(view==="add"){const l=form==="lost",field=(label,name,extra="")=>`<label>${label}<input name="${name}" maxlength="120" ${extra}></label>`;
 h=`<p class="row"><button data-go="${form}">رجوع للقائمة</button><button type="button" data-home="1">الرئيسية</button></p><h2>${l?"إعلان عن شيء ضائع":"إعلان عن شيء موجود"}</h2><form id="add"><input type="hidden" name="kind" value="${form}">
 <label>النوع<select name="cat">${Object.entries(cats).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label>
@@ -89,7 +90,8 @@ function photo(file,hide){return new Promise((ok,no)=>{const u=URL.createObjectU
 im.onload=()=>{const w=hide?16:Math.min(700,im.width),c=document.createElement("canvas");c.width=w;c.height=Math.max(1,Math.round(im.height*w/im.width));c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(ok,"image/jpeg",.7)};
 im.onerror=no;im.src=u})}
 
-let mode="in";\nlet profileId=null;
+let mode="in";
+let profileId=null;
 const errs={user_already_exists:"هذا البريد مسجل، اختر «دخول»",invalid_credentials:"البريد أو كلمة السر غير صحيحة",email_not_confirmed:"البريد غير مؤكد",email_address_not_authorized:"طفي Confirm email في Supabase",over_email_send_rate_limit:"طفي Confirm email في Supabase ثم حاول بعد ساعة",email_address_invalid:"هذا البريد غير مقبول",signup_disabled:"التسجيل مغلق في Supabase",weak_password:"اختر كلمة سر أقوى"};
 const local=t=>new Date(new Date(t)-new Date(t).getTimezoneOffset()*6e4).toISOString().slice(0,16);
 const waiting=()=>"";
@@ -146,7 +148,8 @@ else if(d.add){form=d.add;view="add";render();scrollTo(0,0)}
 else if(d.refresh){await refresh();say("تم تحديث البيانات")}
 else if(d.home){view="lost";cat="";q="";F={area:"",days:"",done:""};limit=20;await refresh();scrollTo(0,0)}
 else if(d.go){if(d.go!==view){cat="";q=""}view=d.go;scrollTo(0,0);await refresh()}
-else if(d.open){open=d.open;view="item";scrollTo(0,0);await refresh()}\nelse if(d.profile){profileId=d.profile;view="profile";scrollTo(0,0);await refresh()}
+else if(d.open){open=d.open;view="item";scrollTo(0,0);await refresh()}
+else if(d.profile){profileId=d.profile;view="profile";scrollTo(0,0);await refresh()}
 else if("cat" in d){cat=d.cat;render()}
 else if(d.clear){cat="";q="";F={faculty:"",area:"",days:"",done:""};render()}
 else if(d.search){$("#list").innerHTML=list()}
