@@ -441,3 +441,74 @@ html,body{background:#fff!important;color:#17251d!important}
 .student-card{background:#f8f7f2!important;color:#16251c!important}
 .student-card b,.student-card small{color:#16251c!important}
 .slogan{color:#075337!important}
+
+
+/* Softer light theme by default; optional dark theme is user-controlled. */
+:root:not([data-theme="dark"]){
+  color-scheme:light!important;
+  --bg:#f4f3ed!important;
+  --card:#fbfaf6!important;
+  --ink:#26372d!important;
+  --mute:#718076!important;
+  --line:#e3e3d9!important;
+  --main-soft:#e9eee7!important;
+}
+html,body,.page-content,.wrap{background:#f4f3ed!important;color:#26372d!important}
+.search-panel,.ticket,.empty-state,.page-tools,#app .card,#app .ticket{background:#fbfaf6!important;color:#26372d!important}
+#app,#app h1,#app h2,#app h3,#app p,#app label,#app .mute,#app small,.section-heading h2,.how-section h2,.how-grid article,.how-grid article p,.quick-actions span,.page-tools button,.section-heading button{color:#26372d!important}
+#app input,#app select,#app textarea,.search-panel select,.search-input,.search-input input,#app form#auth{background:#fbfaf6!important;color:#26372d!important}
+.how-grid article{background:#f0eee5!important}
+.stats-strip{background:#e7ebe2!important}
+.mobile-nav{background:#fbfaf6!important}
+.student-card{background:#f8f7f2!important;color:#26372d!important}
+.slogan{color:#075337!important}
+#theme{background:#e9eee7!important;color:#075337!important;border:1px solid #d5dfd5!important;border-radius:22px!important;font-weight:700!important;white-space:nowrap}
+
+/* Explicit dark theme, only after the user selects it. */
+:root[data-theme="dark"]{
+ color-scheme:dark!important;
+ --bg:#101b16!important;--card:#192820!important;--ink:#edf3ed!important;
+ --mute:#b2c0b5!important;--line:#304438!important;--main:#8ac5a0!important;
+ --main-dark:#8ac5a0!important;--main-soft:#263c2d!important;--brass:#d5b66f!important;
+ --lost:#e7a19a!important;--found:#8ac5a0!important;--on:#102017!important;
+}
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] .page-content,
+:root[data-theme="dark"] .wrap{background:#101b16!important;color:#edf3ed!important}
+:root[data-theme="dark"] .site-header{background:#153323!important;border-color:#304438!important}
+:root[data-theme="dark"] .brand-name b,:root[data-theme="dark"] .brand-name small{color:#fff!important}
+:root[data-theme="dark"] .landing-hero{background:linear-gradient(110deg,#172b20,#203b2a 48%,#152b20)!important;color:#edf3ed!important}
+:root[data-theme="dark"] .hero-copy h1,:root[data-theme="dark"] .hero-copy p{color:#edf3ed!important}
+:root[data-theme="dark"] .search-panel,:root[data-theme="dark"] .ticket,
+:root[data-theme="dark"] .empty-state,:root[data-theme="dark"] .page-tools,
+:root[data-theme="dark"] #app .card,:root[data-theme="dark"] #app .ticket{
+ background:#192820!important;color:#edf3ed!important;border-color:#304438!important
+}
+:root[data-theme="dark"] #app,:root[data-theme="dark"] #app h1,
+:root[data-theme="dark"] #app h2,:root[data-theme="dark"] #app h3,
+:root[data-theme="dark"] #app p,:root[data-theme="dark"] #app label,
+:root[data-theme="dark"] #app .mute,:root[data-theme="dark"] #app small,
+:root[data-theme="dark"] .section-heading h2,:root[data-theme="dark"] .how-section h2,
+:root[data-theme="dark"] .how-grid article,:root[data-theme="dark"] .how-grid article p,
+:root[data-theme="dark"] .quick-actions span,:root[data-theme="dark"] .page-tools button,
+:root[data-theme="dark"] .section-heading button{color:#edf3ed!important}
+:root[data-theme="dark"] #app input,:root[data-theme="dark"] #app select,
+:root[data-theme="dark"] #app textarea,:root[data-theme="dark"] .search-panel select,
+:root[data-theme="dark"] .search-input,:root[data-theme="dark"] .search-input input,
+:root[data-theme="dark"] #app form#auth{
+ background:#102019!important;color:#edf3ed!important;border-color:#45604e!important
+}
+:root[data-theme="dark"] #app input::placeholder,:root[data-theme="dark"] #app textarea::placeholder,
+:root[data-theme="dark"] .search-input input::placeholder{color:#b2c0b5!important}
+:root[data-theme="dark"] .how-grid article,:root[data-theme="dark"] .stats-strip{background:#192820!important;color:#edf3ed!important}
+:root[data-theme="dark"] .stats-strip div{border-color:#304438!important}
+:root[data-theme="dark"] .quick-actions button,:root[data-theme="dark"] .page-tools button,
+:root[data-theme="dark"] .section-heading button{background:#263c2d!important;color:#edf3ed!important;border-color:#45604e!important}
+:root[data-theme="dark"] .mobile-nav{background:#102019!important;border-color:#304438!important}
+:root[data-theme="dark"] .mobile-nav button{color:#edf3ed!important}
+:root[data-theme="dark"] .mobile-nav [aria-pressed="true"]{background:#245b3d!important;color:#fff!important}
+:root[data-theme="dark"] .student-card{background:#192820!important;color:#edf3ed!important}
+:root[data-theme="dark"] .student-card b,:root[data-theme="dark"] .student-card small{color:#edf3ed!important}
+:root[data-theme="dark"] .slogan{color:#8ac5a0!important}
+:root[data-theme="dark"] #theme{background:#263c2d!important;color:#fff!important;border-color:#45604e!important}
+@media(max-width:600px){.head-actions #theme{display:inline-flex!important;align-items:center;min-height:38px;padding:5px 9px;font-size:11px}}
