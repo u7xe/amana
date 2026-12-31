@@ -1,9 +1,9 @@
 const $=s=>document.querySelector(s);
 const cats={card:"بطاقة طالب",id:"بطاقة وطنية أو بنكية",money:"نقود",papers:"وثائق",phone:"هاتف",other:"أشياء أخرى"};
 const icon=p=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
-const tabs=[["lost","ضائع","M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l4 4"],["found","وجدته","M4 12l5 5L20 6"],["delegate","المندوب","M4 10v4h3l9 5V5l-9 5zM19 9v6"],["mine","طلباتي","M4 5h16v11H9l-5 4z"]];
+const tabs=[["lost","ضائع","M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l4 4"],["found","وجدته","M4 12l5 5L20 6"],["mine","طلباتي","M4 5h16v11H9l-5 4z"]];
 const sb=supabase.createClient("https://egekufteykxvgpgxwmbd.supabase.co","sb_publishable_Ah9Y4m6a4_E0Mp1TNJqa-Q_umoHLfoM");
-let db={items:[],claims:[]},names={},dels=new Set(),pend=[],me=null,my=null,isDel=false,view="lost",form="lost",open=null,cat="",q="";
+let db={items:[],claims:[]},names={},pend=[],me=null,my=null,view="lost",form="lost",open=null,cat="",q="";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const say=t=>{$("#toast").textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>$("#toast").textContent="",2500)};
 const find=id=>db.items.find(i=>i.id===id);
@@ -15,7 +15,7 @@ const matches=i=>db.items.filter(f=>f.kind!==i.kind&&f.cat===i.cat&&f.by!==i.by&
 const returned=u=>db.items.filter(i=>i.done&&i.finder===u).length;
 function card(i,full){
 const match=i.by===me&&!i.done&&matches(i).length;
-return `<article class="card ticket ${i.kind}"><div class="stub">${icon(catIcon[i.cat])}<span class="tag ${i.kind==="found"?"f":""}">${i.done?"تم التسليم":i.kind==="found"?"وجدته":"ضائع"} · ${cats[i.cat]}${dels.has(i.by)?" · نداء المندوب":""}</span><bdi class="mute">${ref(i)}</bdi></div>
+return `<article class="card ticket ${i.kind}"><div class="stub">${icon(catIcon[i.cat])}<span class="tag ${i.kind==="found"?"f":""}">${i.done?"تم التسليم":i.kind==="found"?"وجدته":"ضائع"} · ${cats[i.cat]}</span><bdi class="mute">${ref(i)}</bdi></div>
 <h3>${esc(i.title)}</h3>${i.photo?`<img src="${esc(i.photo)}" alt="صورة ${esc(i.title)}">`:""}${full?(i.extra||[]).map(u=>`<img src="${esc(u)}" alt="صورة إضافية">`).join(""):""}
 <div class="mute">${i.color?"اللون أو الماركة: "+esc(i.color):""}</div>${i.secret&&i.by===me?`<div class="mute">علامتك السرية: ${esc(i.secret)}</div>`:""}
 <div class="mute">${i.kind==="lost"?"آخر مكان: ":"وجد في: "}${esc([i.area,i.place].filter(Boolean).join("، "))} · <bdi>${esc(full?i.when.replace("T"," "):ago(i.when))}</bdi> · نشره ${names[i.by]}${returned(i.by)?" ★\u00a0أمين\u00a0"+returned(i.by):""}${i.group?" · "+esc(i.group):""}</div>
@@ -32,7 +32,7 @@ const r=db.items.filter(i=>i.kind===view&&i.done===!!F.done&&(!cat||i.cat===cat)
 return r.slice(0,limit).map(i=>card(i)).join("")+(r.length>limit?'<p><button data-more="1">عرض المزيد</button></p>':"")||'<div class="card">لا توجد إعلانات بهذه المواصفات.</div>'}
 function dash(){const n=f=>db.items.filter(f).length;
 return `<div class="card">ضائع: <b>${n(i=>i.kind==="lost"&&!i.done)}</b>، وجد: <b>${n(i=>i.kind==="found"&&!i.done)}</b>، رجع: <b>${n(i=>i.done)}</b>${extra.rat.length?"، التقييم: <b>"+(extra.rat.reduce((t,x)=>t+x.stars,0)/extra.rat.length).toFixed(1)+"</b> من 5":""}</div>
-<h3>الحسابات</h3>${extra.people.filter(p=>p.id!==me).sort((a,b)=>a.verified-b.verified).map(p=>`<div class="card row">${names[p.id]}<span class="mute">${p.role==="admin"?"مسؤول":p.role==="delegate"?"مندوب":p.suspended?"موقوف":p.verified?"موثق":"ينتظر"}</span>${p.verified?"":`<button class="gold" data-verify="${p.id}">توثيق</button>`}${my.role==="admin"&&p.role!=="admin"&&p.verified&&!p.suspended?`<button data-role="${p.id}" data-r="${p.role==="student"?"delegate":"student"}">${p.role==="student"?"اجعله مندوبا":"أزل صفة المندوب"}</button>`:""}${p.role!=="student"?"":`<button data-suspend="${p.id}" data-s="${p.suspended?"":1}">${p.suspended?"رفع الإيقاف":"إيقاف"}</button>`}</div>`).join("")}
+<h3>الحسابات</h3>${extra.people.filter(p=>p.id!==me).sort((a,b)=>a.verified-b.verified).map(p=>`<div class="card row">${names[p.id]}<span class="mute">${p.role==="admin"?"مسؤول":p.suspended?"موقوف":p.verified?"موثق":"ينتظر"}</span>${my.role==="admin"&&!p.verified?`<button class="gold" data-verify="${p.id}">توثيق</button>`:""}${""}${my.role==="admin"?`<button data-suspend="${p.id}" data-s="${p.suspended?"":1}">${p.suspended?"رفع الإيقاف":"إيقاف"}</button>`:""}</div>`).join("")}
 <h3>التبليغات</h3>${[...new Set(extra.rep.map(x=>x.item_id))].map(id=>find(id)?card(find(id)):"").join("")||'<p class="mute">لا توجد.</p>'}
 
 <h3>سجل العمليات</h3>${extra.log.map(l=>`<div class="mute">${names[l.actor]||""}: ${{"items delete":"حذف إعلانا","claims update":"رد على طلب","profiles update":"غير حساب"}[l.action]||esc(l.action)} <bdi>${ago(l.at)}</bdi></div>`).join("")}`}
@@ -46,7 +46,7 @@ if(c.st==="ok"){h+='<p class="mute">للأمان: تلاقيا في مكان ع�
 h+=i.done?'<p class="tag f">تم التسليم، وأغلقت المحادثة.</p>'+(extra.rat.some(x=>x.claim_id===c.id&&x.by===me)?'<p class="mute">شكرا على تقييمك.</p>':`<p>كيف كانت تجربة الاسترجاع؟</p><div class="row">${[1,2,3,4,5].map(n=>`<button data-rate="${c.id}" data-stars="${n}" aria-label="${n} من 5">${n} ★</button>`).join("")}</div>`):`<form data-chat="${c.id}"><input name="t" required maxlength="300" aria-label="رسالة" placeholder="اتفقا على مكان عمومي في الجامعة"><button>إرسال</button></form><p>${c.conf.includes(me)?"أكدت، في انتظار الطرف الآخر.":`<button class="gold" data-done="${c.id}">أؤكد التسليم</button>`}</p>`}
 return h+"</div>"}
 
-const count=k=>k==="mine"?db.claims.filter(c=>c.st==="wait"&&find(c.item)?.by===me).length+msgs().filter(m=>m.by!==me&&m.id>seen()).length:k==="delegate"&&isDel?pend.length:0;
+const count=k=>k==="mine"?db.claims.filter(c=>c.st==="wait"&&find(c.item)?.by===me).length+msgs().filter(m=>m.by!==me&&m.id>seen()).length :0;
 const msgs=()=>db.claims.flatMap(c=>c.msgs),seen=()=>+localStorage.getItem("amana-seen")||0;
 function render(){if(view==="mine"||view==="item")try{localStorage.setItem("amana-seen",Math.max(seen(),...msgs().map(m=>m.id)))}catch{}
 let h="";
@@ -57,9 +57,9 @@ const back=db.items.filter(i=>i.done).length;
 h=`<section class="search-panel"><button class="search-submit" type="button" data-search="1">بحث　⌕</button><select data-f="cat" aria-label="التصنيفات">${`<option value="">كل التصنيفات</option>`+Object.entries(cats).map(([k,v])=>`<option value="${k}" ${cat===k?"selected":""}>${v}</option>`).join("")}</select><label class="search-input"><span>⌕</span><input id="q" type="search" aria-label="بحث" placeholder="ابحث عن عنصر..." value="${esc(q)}"></label></section>
 <section class="section-heading"><h2>✦ أحدث الإعلانات</h2><button data-clear="1">عرض الكل ←</button></section>
 <div class="announcement-grid" id="list">${openItems.length?openItems.slice(0,limit).map(i=>card(i)).join(""):'<div class="empty-state">لا توجد إعلانات حالياً.</div>'}${openItems.length>limit?'<button data-more="1">عرض المزيد</button>':""}</div>
-<section class="quick-actions"><button data-add="lost">＋ أبلغ عن شيء مفقود</button><button data-add="found">＋ أضف شيئاً وجدته</button><span>${back} أمانة تم إرجاعها لأصحابها</span></section>`;
+<section class="quick-actions">${my?.verified?'<button data-add="lost">＋ أبلغ عن شيء مفقود</button><button data-add="found">＋ أضف شيئاً وجدته</button>':""}<span>${back} أمانة تم إرجاعها لأصحابها</span></section>`;
 }
-if(view==="delegate")h=`<h2>قسم المندوب</h2>${isDel?dash():""}<p class="mute">نداءات الأشياء التي وجدها المندوب أو سلمتها له الإدارة.</p>${isDel?'<button class="gold" data-add="found">نداء جديد</button>':""}${db.items.filter(i=>dels.has(i.by)).reverse().map(i=>card(i)).join("")||'<div class="card">لا يوجد أي نداء بعد.</div>'}`;
+if(view==="admin"&&my?.role==="admin")h=dash();
 if(view==="add"){const l=form==="lost",field=(label,name,extra="")=>`<label>${label}<input name="${name}" maxlength="120" ${extra}></label>`;
 h=`<p class="row"><button data-go="${form}">رجوع للقائمة</button><button type="button" data-home="1">الرئيسية</button></p><h2>${l?"إعلان عن شيء ضائع":isDel?"نداء عن شيء موجود":"إعلان عن شيء موجود"}</h2><form id="add"><input type="hidden" name="kind" value="${form}">
 <label>النوع<select name="cat">${Object.entries(cats).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label>
@@ -67,7 +67,7 @@ ${field(l?"ماذا ضاع؟":"ماذا وجدت؟","title","required")}${field(
 <label>المرفق<select name="area">${opts(areas,"","غير محدد")}</select></label>
 ${field(l?"آخر مكان رأيته فيه":"أين وجدته؟","place",'required list="places"')}<datalist id="places">${["المكتبة","المدرج","المقصف","قاعة الدروس","الإدارة","محطة الحافلة"].map(p=>`<option value="${p}">`).join("")}</datalist>
 ${field(l?"متى رأيته آخر مرة؟":"متى وجدته؟","when",`type="datetime-local" required max="${new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16)}"`)}
-${l?field("علامة مميزة سرية (تظهر لك وحدك)","secret"):`<label>أين هو الآن<select name="holder"><option value="me">عندي</option><option value="admin">عند الإدارة</option></select></label>${field("أي مكتب؟ (إن كان عند الإدارة)","office")}${field("سؤال تحقق لمن يطلبه (اختياري)","question")}${isDel?field("الشعبة أو الفوج","group"):""}`}
+${l?field("علامة مميزة سرية (تظهر لك وحدك)","secret"):`<label>أين هو الآن<select name="holder"><option value="me">عندي</option><option value="admin">عند الإدارة</option></select></label>${field("أي مكتب؟ (إن كان عند الإدارة)","office")}${field("سؤال تحقق لمن يطلبه (اختياري)","question")}${""}`}
 <label>${l?"صورة قديمة له (اختيارية)":"صور الشيء (حتى 3)"}<input name="photo" type="file" accept="image/*" multiple></label><img id="preview" alt="معاينة الصورة" hidden>
 <p class="mute">لا تكتب أرقاما أو مبالغ. صور البطاقات والوثائق تطمس، والنقود لا تنشر صورتها.</p><button class="gold">انشر</button></form>`}
 if(view==="edit"){const i=find(open),inp=(label,name)=>`<label>${label}<input name="${name}" maxlength="120" value="${esc(i[name]||"")}"></label>`;
@@ -77,9 +77,10 @@ h=`<p class="row"><button data-go="${i.kind}">رجوع للقائمة</button><b
 if(i.by!==me&&!i.done&&!mine.some(c=>c.st==="wait"||c.st==="ok"))h+=`<form id="claim" class="card"><label>${i.question?"سؤال التحقق: "+esc(i.question):i.kind==="found"?"علامة لا تظهر في الصورة":"أين وجدته وكيف يبدو؟"}<input name="mark" required minlength="4" maxlength="200"></label><button class="gold">${i.kind==="found"?"إرسال طلب التواصل (هذا الشيء لي)":"إرسال طلب التواصل (وجدت هذا الشيء)"}</button></form>`}
 if(view==="mine")h=(db.items.some(i=>i.by===me)?"<h2>إعلاناتي</h2>"+db.items.filter(i=>i.by===me).reverse().map(i=>card(i)).join(""):"")+"<h2>طلباتي</h2>"+(db.claims.filter(c=>c.by===me||find(c.item)?.by===me).map(claimBox).join("")||'<div class="card">لا توجد طلبات بعد.</div>');
 if(!["add","edit","item"].includes(view))h='<div class="page-tools"><button type="button" data-refresh="1">تحديث</button><button type="button" data-home="1">الرئيسية</button></div>'+h;
+if(my&&!my.verified)h=`<div class="card">حسابك في انتظار التوثيق. يمكنك تصفح الإعلانات، وسيتم تفعيل النشر والتواصل بعد التوثيق.</div>`+h;
 $("#app").innerHTML=h;
 const hero=document.querySelector(".landing-hero");if(hero)hero.hidden=!["lost","found"].includes(view);
-$(".mobile-nav").innerHTML=tabs.map(([k,v,p])=>`<button data-go="${k}" aria-pressed="${view===k}">${icon(p)}${v}${count(k)?`<span class="badge">${count(k)}</span>`:""}</button>`).join("");
+$(".mobile-nav").innerHTML=[...tabs,...(my?.role==="admin"?[["admin","الإدارة","M3 3h18v18H3z"]]:[])].map(([k,v,p])=>`<button data-go="${k}" aria-pressed="${view===k}">${icon(p)}${v}${count(k)?`<span class="badge">${count(k)}</span>`:""}</button>`).join("");
 document.querySelectorAll(".top-nav button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.go===view)));
 $("#stats").hidden=!(lost||view==="found");$("#how").hidden=!(lost||view==="found");$("#stat-items").textContent=db.items.length.toLocaleString("ar-MA");$("#stat-returned").textContent=db.items.filter(i=>i.done).length.toLocaleString("ar-MA");$("#stat-claims").textContent=db.claims.length.toLocaleString("ar-MA");
 }
@@ -91,7 +92,7 @@ im.onerror=no;im.src=u})}
 let mode="in";
 const errs={user_already_exists:"هذا البريد مسجل، اختر «دخول»",invalid_credentials:"البريد أو كلمة السر غير صحيحة",email_not_confirmed:"البريد غير مؤكد",email_address_not_authorized:"طفي Confirm email في Supabase",over_email_send_rate_limit:"طفي Confirm email في Supabase ثم حاول بعد ساعة",email_address_invalid:"هذا البريد غير مقبول",signup_disabled:"التسجيل مغلق في Supabase",weak_password:"اختر كلمة سر أقوى"};
 const local=t=>new Date(new Date(t)-new Date(t).getTimezoneOffset()*6e4).toISOString().slice(0,16);
-const waiting=()=>isDel&&pend.length?pend.map(p=>`<div class="card row">${names[p.id]}<button class="gold" data-verify="${p.id}">توثيق</button></div>`).join(""):"";
+const waiting=()=>"";
 const oops=(e,t)=>e.message?.includes("rate_limit")?"وصلت للحد المسموح، حاول لاحقا":t;
 async function run(p){try{const{error}=await p;if(error){say(oops(error,"تعذر تنفيذ العملية"));return false}return true}catch{say("تعذر الاتصال، تحقق من الشبكة وحاول مجددا");return false}}
 let channel,timer;
@@ -101,8 +102,8 @@ async function load(){
 const r=await Promise.all(["profiles","items","item_secrets","claims","messages","faculties","reports","audit_log","ratings"].map(t=>sb.from(t).select("*")));
 if(r.some(x=>x.error)){say("تعذر الاتصال");return false}
 const[p,i,sec,c,m,fac,rep,log,rat]=r.map(x=>x.data||[]);extra={people:p,fac:fac.map(x=>x.name),rep,rat,log:log.sort((x,y)=>y.id-x.id).slice(0,10)};
-names={};p.forEach(x=>names[x.id]=esc(x.name));dels=new Set(p.filter(x=>x.role!=="student").map(x=>x.id));
-my=p.find(x=>x.id===me);isDel=!!my&&my.role!=="student"&&my.verified;pend=p.filter(x=>!x.verified&&x.id!==me);
+names={};p.forEach(x=>names[x.id]=esc(x.name));
+my=p.find(x=>x.id===me);pend=p.filter(x=>!x.verified&&x.id!==me);
  const paths=[...new Set(i.flatMap(x=>[x.photo,...(x.photos||[]) ]).filter(Boolean))],urls={};
  if(paths.length){
   const storage=sb.storage.from("photos");
@@ -116,10 +117,10 @@ my=p.find(x=>x.id===me);isDel=!!my&&my.role!=="student"&&my.verified;pend=p.filt
 i.sort((x,y)=>x.happened<y.happened?-1:1);
 db={items:i.map(x=>({...x,by:x.owner,when:local(x.happened),group:x.grp,path:x.photo,photo:urls[x.photo],extra:(x.photos||[]).map(p=>urls[p]).filter(Boolean),secret:sec.find(s=>s.item_id===x.id)?.secret})),
 claims:c.map(x=>({...x,item:x.item_id,msgs:m.filter(y=>y.claim_id===x.id).sort((x,y)=>x.id-y.id)}))};return true}
-function gate(){$(".mobile-nav").hidden=!my?.verified||my.suspended;$("#out").hidden=!me;$(".login-link").hidden=!!me;
+function gate(){$(".mobile-nav").hidden=!me||my?.suspended;$("#out").hidden=!me;$(".login-link").hidden=!!me;
 if(!me){const up=mode==="up";$("#app").innerHTML=`<h2>مرحبا بك في أمانة</h2><div class="row"><button type="button" data-mode="in" aria-pressed="${!up}">دخول</button><button type="button" data-mode="up" aria-pressed="${up}">حساب جديد</button></div><form id="auth" class="card" novalidate>${up?'<label>الاسم<input name="name" maxlength="40" autocomplete="name"></label>':""}<label>البريد<input name="email" type="email" autocomplete="email"></label><label>كلمة السر (8 على الأقل)<input name="password" type="password" autocomplete="${up?"new-password":"current-password"}"></label><p id="err" class="tag f" role="alert"></p><button class="gold">${up?"إنشاء الحساب":"دخول"}</button></form>`;return true}
 if(my?.suspended){$("#app").innerHTML="<h2>حسابك موقوف</h2><p>تواصل مع المندوب.</p>";return true}
-if(!my?.verified){$("#app").innerHTML='<h2>حسابك ينتظر توثيق المندوب</h2><p class="mute">يمكنك الضغط على تحديث لإعادة فحص حالة الحساب.</p><button data-refresh="1">تحديث</button>';return true}}
+}
 async function refresh(){
 if(me){
 let ok=await load();
@@ -159,7 +160,7 @@ else if(d.more){limit+=20;render()}
 else if(d.report){const{error}=await sb.from("reports").insert({item_id:d.report});say(error?"سبق أن بلغت عنه":"تم التبليغ")}
 else if(d.suspend){if(await run(sb.rpc("set_suspended",{u:d.suspend,s:!!d.s})))await refresh()}
 else if(d.delfac){if(await run(sb.from("faculties").delete().eq("name",d.delfac)))await refresh()}
-else if(d.role){if(await run(sb.rpc("set_role",{u:d.role,r:d.r})))await refresh()}
+else 
 else if(d.rate){if(await run(sb.from("ratings").insert({claim_id:d.rate,stars:+d.stars})))await refresh()}
 else if(d.edit){const i=find(open);if(!i||i.by!==me||i.done){say("لا يمكنك تعديل إعلان لا تملكه");view="item";await refresh();return}view="edit";render();scrollTo(0,0)}
 else if(d.qr){$("#qr").innerHTML="";new QRCode($("#qr"),{text:location.href.split("#")[0]+"#"+open,width:180,height:180})}
@@ -184,7 +185,7 @@ if(!f.dataset.dup&&db.items.some(i=>!i.done&&i.kind===v.kind&&i.cat===v.cat&&i.t
 const paths=[];
 for(const file of v.cat==="money"?[]:[...f.elements.photo.files].slice(0,3)){const path=`${me}/${crypto.randomUUID()}.jpg`;
 if(!await run(sb.storage.from("photos").upload(path,await photo(file,["card","id","papers"].includes(v.cat)),{contentType:"image/jpeg"})))return;paths.push(path)}
-const{data,error}=await sb.from("items").insert({kind:v.kind,cat:v.cat,title:v.title,color:v.color,place:v.place,happened:new Date(v.when).toISOString(),holder:v.holder,office:v.office,grp:v.group||null,photo:paths[0]||null,photos:paths.slice(1),faculty:v.faculty||null,area:v.area||null,question:v.question||null}).select("id").single();
+const{data,error}=await sb.from("items").insert({kind:v.kind,cat:v.cat,title:v.title,color:v.color,place:v.place,happened:new Date(v.when).toISOString(),holder:v.holder,office:v.office,grp:null,photo:paths[0]||null,photos:paths.slice(1),faculty:v.faculty||null,area:v.area||null,question:v.question||null}).select("id").single();
 if(error)return say(oops(error,"تعذر النشر"));if(v.secret)await run(sb.from("item_secrets").insert({item_id:data.id,secret:v.secret}));
 view=v.kind;cat="";q="";await refresh();say("تم النشر")}
 else if(f.id==="claim"){if(v.mark.trim().length<4)return say("اكتب علامة أوضح");if(await run(sb.from("claims").insert({item_id:open,mark:v.mark}))){await refresh();say("تم إرسال الطلب")}}
