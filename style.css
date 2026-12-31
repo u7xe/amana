@@ -305,3 +305,12 @@ button.primary svg *,button.search-submit svg *,button.login-link svg *,button.g
   fill:none!important;stroke:#17251d!important
 }
 #app button{font-weight:700}
+
+
+/* Toast messages: consistent green surface and readable white text */
+#toast{color:#fff!important}
+#toast:not(:empty){background:#075337!important;color:#fff!important;border:1px solid #06452e!important;box-shadow:0 8px 24px #0003!important}
+#toast[role="status"]{font-weight:800!important}
+/* Edit action: match the primary action style */
+#app button[data-edit]{background:#075337!important;color:#fff!important;border:1px solid #075337!important;border-radius:12px!important;padding:9px 18px!important;font-weight:800!important;min-height:44px!important}
+#app button[data-edit]:hover{background:#06452e!important;box-shadow:0 5px 16px #07533733!important}
