@@ -384,3 +384,8 @@ body{background:#0d2118!important;color:#fff!important}
   .mobile-nav{background:#10291e!important}
   .page-content{padding-bottom:88px}
 }
+
+/* Final text exceptions: keep illustration text white while preserving FSBM logo colors */
+.student-card{background:#173729!important;color:#fff!important}
+.student-card b,.student-card small{color:#fff!important}
+.slogan{color:#fff!important}
