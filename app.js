@@ -69,7 +69,7 @@ ${field(l?"ماذا ضاع؟":"ماذا وجدت؟","title","required")}${field(
 <label>المرفق<select name="area">${opts(areas,"","غير محدد")}</select></label>
 ${field(l?"آخر مكان رأيته فيه":"أين وجدته؟","place",'required list="places"')}<datalist id="places">${["المكتبة","المدرج","المقصف","قاعة الدروس","الإدارة","محطة الحافلة"].map(p=>`<option value="${p}">`).join("")}</datalist>
 <label>${l?"في أي يوم رأيته آخر مرة؟":"في أي يوم وجدته؟"}<input name="day" type="date" required value="${local(Date.now()).slice(0,10)}" max="${local(Date.now()).slice(0,10)}"></label>
-<label>على أي ساعة تقريبا؟<select name="time" required><option value="">اختر الساعة</option>${[...Array(48)].map((_,n)=>{const t=String(n>>1).padStart(2,"0")+":"+(n%2?"30":"00");return `<option>${t}</option>`}).join("")}</select></label>
+<label>على أي ساعة تقريبا؟<input name="time" inputmode="decimal" dir="ltr" placeholder="3:30" maxlength="5" required></label><label>صباحا أو مساء؟<select name="ampm" required><option value="">اختر</option><option value="am">AM (صباحا)</option><option value="pm">PM (مساء)</option></select></label>
 ${l?field("علامة مميزة سرية (تظهر لك وحدك)","secret"):`<label>أين هو الآن<select name="holder"><option value="me">عندي</option><option value="admin">عند الإدارة</option></select></label>${field("أي مكتب؟ (إن كان عند الإدارة)","office")}${field("سؤال تحقق لمن يطلبه (اختياري)","question")}${""}`}
 <label>${l?"صورة قديمة له (اختيارية)":"صور الشيء (حتى 3)"}<input name="photo" type="file" accept="image/*" multiple></label><img id="preview" alt="معاينة الصورة" hidden>
 <p class="mute">لا تكتب أرقاما أو مبالغ. صور البطاقات والوثائق تطمس، والنقود لا تنشر صورتها.</p><button class="gold">انشر</button></form>`}
@@ -187,7 +187,7 @@ me=data.user.id;await refresh();live()}
 else if(f.id==="edit"){const owned=find(open);if(!owned||owned.by!==me||owned.done){say("لا يمكنك تعديل إعلان لا تملكه");view="item";await refresh();return}if(!v.title.trim()||!v.place.trim())return say("اكتب الوصف والمكان");
 if(await run(sb.from("items").update({title:v.title,color:v.color,place:v.place,area:v.area||null,question:v.question||null,office:v.office||null}).eq("id",open).eq("owner",me).eq("done",false))){view="item";await refresh();say("تم الحفظ")}}
 
-else if(f.id==="add"){if(!v.day||!v.time)return say("اختر اليوم والساعة");v.when=v.day+"T"+v.time;if(new Date(v.when)>Date.now())return say("هذا الوقت لم يأت بعد");if(!v.title.trim()||!v.place.trim()||!v.when)return say("اكتب الوصف والمكان والوقت");
+else if(f.id==="add"){const t=(v.time||"").trim().replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).match(/^(1[0-2]|0?[1-9])(?:\s*[:.,h٫]\s*([0-5]\d))?$/);if(!v.day||!t||!v.ampm)return say("اكتب الساعة من 1 إلى 12 واختر AM أو PM");v.when=v.day+"T"+String(t[1]%12+(v.ampm==="pm"?12:0)).padStart(2,"0")+":"+(t[2]||"00");if(new Date(v.when)>Date.now())return say("هذا الوقت لم يأت بعد");if(!v.title.trim()||!v.place.trim()||!v.when)return say("اكتب الوصف والمكان والوقت");
 if(!f.dataset.dup&&db.items.some(i=>!i.done&&i.kind===v.kind&&i.cat===v.cat&&i.title.trim()===v.title.trim())){f.dataset.dup=1;return say("يوجد إعلان مشابه، اضغط «انشر» مرة أخرى للتأكيد")}
 const paths=[];
 for(const file of v.cat==="money"?[]:[...f.elements.photo.files].slice(0,3)){const path=`${me}/${crypto.randomUUID()}.jpg`;
