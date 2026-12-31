@@ -192,3 +192,17 @@ else if(f.dataset.chat&&v.t.trim()){if(await run(sb.from("messages").insert({cla
 catch{say("وقع خطأ، حاول مرة أخرى")}finally{btn.disabled=false}});
 setInterval(soft,60000);
 sb.auth.getSession().then(({data})=>{me=data.session?.user.id||null;const h=location.hash.slice(1);if(h){open=h;view="item"}refresh();live()});
+
+
+// Theme preference: light by default, dark only when the user chooses it.
+function applyTheme(theme){
+ document.documentElement.dataset.theme=theme;
+ try{localStorage.setItem("amana-theme",theme)}catch{}
+ const dark=theme==="dark",button=document.querySelector("#theme");
+ if(button){button.textContent=dark?"☀ نهاري":"☾ ليلي";button.setAttribute("aria-pressed",String(dark));button.setAttribute("aria-label",dark?"تفعيل الوضع النهاري":"تفعيل الوضع الليلي")}
+ const meta=document.querySelector('meta[name="theme-color"]');
+ if(meta)meta.content=dark?"#153323":"#075337";
+}
+let savedTheme="light";try{savedTheme=localStorage.getItem("amana-theme")==="dark"?"dark":"light"}catch{}
+applyTheme(savedTheme);
+document.querySelector("#theme")?.addEventListener("click",()=>applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));
