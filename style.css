@@ -314,3 +314,73 @@ button.primary svg *,button.search-submit svg *,button.login-link svg *,button.g
 /* Edit action: match the primary action style */
 #app button[data-edit]{background:#075337!important;color:#fff!important;border:1px solid #075337!important;border-radius:12px!important;padding:9px 18px!important;font-weight:800!important;min-height:44px!important}
 #app button[data-edit]:hover{background:#06452e!important;box-shadow:0 5px 16px #07533733!important}
+
+
+/* Amana final contrast pass: preserve layout and logo artwork, use white UI text */
+:root{
+  color-scheme:dark!important;
+  --bg:#0d2118!important;
+  --card:#173729!important;
+  --ink:#fff!important;
+  --mute:#e1ebe4!important;
+  --line:#355b47!important;
+  --main:#1d7650!important;
+  --main-dark:#075337!important;
+  --main-soft:#234a35!important;
+  --on:#fff!important;
+}
+body{background:#0d2118!important;color:#fff!important}
+.site-header{background:#075337!important;border-bottom-color:#2b6b4b!important}
+.landing-hero{background:linear-gradient(110deg,#173b2a,#204b35 48%,#153b2a)!important;color:#fff!important}
+.hero-copy h1,.hero-copy p,.hero-copy,.gold-divider{color:#fff!important}
+.outline{background:#173729!important;color:#fff!important;border-color:#fff!important}
+.page-content{color:#fff!important}
+.search-panel,.ticket,.empty-state,.page-tools,.how-grid article,.stats-strip{
+  background:#173729!important;color:#fff!important;border-color:#355b47!important
+}
+.search-panel select,.search-input,.search-input input,
+#app input,#app select,#app textarea,#app form input,#app form select,#app form textarea{
+  background:#10291e!important;color:#fff!important;border-color:#52745f!important;
+  caret-color:#fff!important
+}
+#app input::placeholder,#app textarea::placeholder,.search-input input::placeholder{
+  color:#d4e2d8!important;opacity:1!important
+}
+#app,#app h1,#app h2,#app h3,#app p,#app label,#app .card,
+#app .mute,#app small,#app .empty-state,#app .ticket,#app .ticket .mute,
+.section-heading h2,.how-section h2,.how-grid article,.how-grid article p,
+.stats-strip,.stats-strip span,.stats-strip strong,.quick-actions span,
+.page-tools button,.section-heading button{
+  color:#fff!important
+}
+#app .card,#app .ticket{background:#173729!important;border-color:#355b47!important}
+#app button:not(.primary):not(.gold):not(.search-submit):not(.login-link){
+  background:#204a35!important;color:#fff!important;border-color:#52745f!important
+}
+#app button[data-edit],#app button[data-go="lost"],
+#app button[data-open],#app button[data-del],#app button[data-report]{
+  background:#075337!important;color:#fff!important;border-color:#28734e!important
+}
+.quick-actions button,.section-heading button,.page-tools button{
+  background:#204a35!important;color:#fff!important;border-color:#52745f!important
+}
+.stats-strip{background:#173729!important}
+.stats-strip div{border-color:#355b47!important}
+.how-grid article{background:#173729!important;border-color:#355b47!important}
+.ticket .tag,.ticket .tag.f,.tag,.tag.f{color:#fff!important}
+.ticket .stub svg{background:#e9eee9!important;color:#173729!important;stroke:#173729!important}
+#toast:not(:empty){background:#075337!important;color:#fff!important;border-color:#78a88a!important}
+.mobile-nav{background:#10291e!important;border-color:#355b47!important}
+.mobile-nav button,.mobile-nav [aria-pressed=true]{color:#fff!important}
+.mobile-nav [aria-pressed=true]{background:#075337!important}
+#app form#auth{background:#14251d!important;color:#fff!important}
+#app form#auth input{background:#10291e!important;color:#fff!important}
+#app form#auth input::placeholder{color:#d4e2d8!important}
+#app form#auth #err{color:#ffd5cf!important}
+/* The FSBM mark and brand wordmark keep their original logo colors/artwork. */
+.site-header .fsbm-mark{color:#15527c!important;background:linear-gradient(145deg,#eef3f6,#dce6ed)!important}
+.site-header .brand-name b,.site-header .brand-name small{color:#fff!important}
+@media(max-width:600px){
+  .mobile-nav{background:#10291e!important}
+  .page-content{padding-bottom:88px}
+}
