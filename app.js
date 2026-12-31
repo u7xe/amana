@@ -103,8 +103,16 @@ if(r.some(x=>x.error)){say("تعذر الاتصال");return false}
 const[p,i,sec,c,m,fac,rep,log,rat]=r.map(x=>x.data||[]);extra={people:p,fac:fac.map(x=>x.name),rep,rat,log:log.sort((x,y)=>y.id-x.id).slice(0,10)};
 names={};p.forEach(x=>names[x.id]=esc(x.name));dels=new Set(p.filter(x=>x.role!=="student").map(x=>x.id));
 my=p.find(x=>x.id===me);isDel=!!my&&my.role!=="student"&&my.verified;pend=p.filter(x=>!x.verified&&x.id!==me);
-const paths=i.flatMap(x=>[x.photo,...x.photos||[]]).filter(Boolean),urls={};
-if(paths.length){const{data}=await sb.storage.from("photos").createSignedUrls(paths,3600);data?.forEach(x=>urls[x.path]=x.signedUrl)}
+ const paths=[...new Set(i.flatMap(x=>[x.photo,...(x.photos||[]) ]).filter(Boolean))],urls={};
+ if(paths.length){
+  const storage=sb.storage.from("photos");
+  const{data,error}=await storage.createSignedUrls(paths,3600);
+  if(!error&&Array.isArray(data))data.forEach(x=>{if(x.path&&x.signedUrl)urls[x.path]=x.signedUrl});
+  for(const path of paths.filter(p=>!urls[p])){
+   const{data:one,error:oneError}=await storage.createSignedUrl(path,3600);
+   if(!oneError&&one?.signedUrl)urls[path]=one.signedUrl;
+  }
+ }
 i.sort((x,y)=>x.happened<y.happened?-1:1);
 db={items:i.map(x=>({...x,by:x.owner,when:local(x.happened),group:x.grp,path:x.photo,photo:urls[x.photo],extra:(x.photos||[]).map(p=>urls[p]).filter(Boolean),secret:sec.find(s=>s.item_id===x.id)?.secret})),
 claims:c.map(x=>({...x,item:x.item_id,msgs:m.filter(y=>y.claim_id===x.id).sort((x,y)=>x.id-y.id)}))};return true}
