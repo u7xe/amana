@@ -512,3 +512,54 @@ html,body,.page-content,.wrap{background:#f4f3ed!important;color:#26372d!importa
 :root[data-theme="dark"] .slogan{color:#8ac5a0!important}
 :root[data-theme="dark"] #theme{background:#263c2d!important;color:#fff!important;border-color:#45604e!important}
 @media(max-width:600px){.head-actions #theme{display:inline-flex!important;align-items:center;min-height:38px;padding:5px 9px;font-size:11px}}
+
+
+/* Final preference: pure white light mode; dark mode remains optional. */
+:root:not([data-theme="dark"]){
+ color-scheme:light!important;
+ --bg:#fff!important;--card:#fff!important;--ink:#17251d!important;
+ --mute:#68766c!important;--line:#e7e0d1!important;--main:#075337!important;
+ --main-dark:#06452e!important;--main-soft:#e8efe5!important;--on:#fff!important;
+}
+:root:not([data-theme="dark"]) html,
+:root:not([data-theme="dark"]) body,
+html:has(:root:not([data-theme="dark"])),
+body{background:#fff!important}
+:root:not([data-theme="dark"]) .page-content,
+:root:not([data-theme="dark"]) .wrap,
+:root:not([data-theme="dark"]) .search-panel,
+:root:not([data-theme="dark"]) .ticket,
+:root:not([data-theme="dark"]) .empty-state,
+:root:not([data-theme="dark"]) .page-tools,
+:root:not([data-theme="dark"]) #app .card,
+:root:not([data-theme="dark"]) #app .ticket,
+:root:not([data-theme="dark"]) #app form#auth,
+:root:not([data-theme="dark"]) .mobile-nav{
+ background:#fff!important;color:#17251d!important
+}
+:root:not([data-theme="dark"]) #app,
+:root:not([data-theme="dark"]) #app h1,
+:root:not([data-theme="dark"]) #app h2,
+:root:not([data-theme="dark"]) #app h3,
+:root:not([data-theme="dark"]) #app p,
+:root:not([data-theme="dark"]) #app label,
+:root:not([data-theme="dark"]) #app .mute,
+:root:not([data-theme="dark"]) .section-heading h2,
+:root:not([data-theme="dark"]) .how-section h2,
+:root:not([data-theme="dark"]) .how-grid article,
+:root:not([data-theme="dark"]) .how-grid article p,
+:root:not([data-theme="dark"]) .stats-strip,
+:root:not([data-theme="dark"]) .stats-strip span,
+:root:not([data-theme="dark"]) .stats-strip strong{
+ color:#17251d!important
+}
+:root:not([data-theme="dark"]) #app input,
+:root:not([data-theme="dark"]) #app select,
+:root:not([data-theme="dark"]) #app textarea,
+:root:not([data-theme="dark"]) .search-panel select,
+:root:not([data-theme="dark"]) .search-input,
+:root:not([data-theme="dark"]) .search-input input{
+ background:#fff!important;color:#17251d!important
+}
+:root:not([data-theme="dark"]) .how-grid article{background:#f8f0e3!important}
+:root:not([data-theme="dark"]) .stats-strip{background:#e8eddf!important}
