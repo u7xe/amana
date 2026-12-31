@@ -61,7 +61,7 @@ h=`<section class="search-panel"><button class="search-submit" type="button" dat
 }
 if(view==="admin"&&my?.role==="admin")h=dash();
 if(view==="add"){const l=form==="lost",field=(label,name,extra="")=>`<label>${label}<input name="${name}" maxlength="120" ${extra}></label>`;
-h=`<p class="row"><button data-go="${form}">رجوع للقائمة</button><button type="button" data-home="1">الرئيسية</button></p><h2>${l?"إعلان عن شيء ضائع":isDel?"نداء عن شيء موجود":"إعلان عن شيء موجود"}</h2><form id="add"><input type="hidden" name="kind" value="${form}">
+h=`<p class="row"><button data-go="${form}">رجوع للقائمة</button><button type="button" data-home="1">الرئيسية</button></p><h2>${l?"إعلان عن شيء ضائع":"إعلان عن شيء موجود"}</h2><form id="add"><input type="hidden" name="kind" value="${form}">
 <label>النوع<select name="cat">${Object.entries(cats).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label>
 ${field(l?"ماذا ضاع؟":"ماذا وجدت؟","title","required")}${field("اللون أو الماركة","color")}
 <label>المرفق<select name="area">${opts(areas,"","غير محدد")}</select></label>
@@ -119,7 +119,7 @@ db={items:i.map(x=>({...x,by:x.owner,when:local(x.happened),group:x.grp,path:x.p
 claims:c.map(x=>({...x,item:x.item_id,msgs:m.filter(y=>y.claim_id===x.id).sort((x,y)=>x.id-y.id)}))};return true}
 function gate(){$(".mobile-nav").hidden=!me||my?.suspended;$("#out").hidden=!me;$(".login-link").hidden=!!me;
 if(!me){const up=mode==="up";$("#app").innerHTML=`<h2>مرحبا بك في أمانة</h2><div class="row"><button type="button" data-mode="in" aria-pressed="${!up}">دخول</button><button type="button" data-mode="up" aria-pressed="${up}">حساب جديد</button></div><form id="auth" class="card" novalidate>${up?'<label>الاسم<input name="name" maxlength="40" autocomplete="name"></label>':""}<label>البريد<input name="email" type="email" autocomplete="email"></label><label>كلمة السر (8 على الأقل)<input name="password" type="password" autocomplete="${up?"new-password":"current-password"}"></label><p id="err" class="tag f" role="alert"></p><button class="gold">${up?"إنشاء الحساب":"دخول"}</button></form>`;return true}
-if(my?.suspended){$("#app").innerHTML="<h2>حسابك موقوف</h2><p>تواصل مع المندوب.</p>";return true}
+if(my?.suspended){$("#app").innerHTML="<h2>حسابك موقوف</h2><p>تواصل مع إدارة المنصة.</p>";return true}
 }
 async function refresh(){
 if(me){
