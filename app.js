@@ -43,7 +43,7 @@ const step=c.st!=="ok"?1:i.done?3:2;
 let h=`<div class="card"><h3>${esc(i.title)}</h3>${c.st==="no"?"":`<ol class="steps">${["طلب","قبول","تسليم"].map((t,n)=>`<li class="${n<step?"on":""}">${t}</li>`).join("")}</ol>`}<div class="mute">طلب من ${names[c.by]}</div><p>${i.kind==="found"?"العلامة المميزة":"رسالة من وجده"}: ${esc(c.mark)}</p>`;
 if(c.st==="wait")h+=owner?`<div class="row">${other?"":`<button class="gold" data-ok="${c.id}">قبول</button>`}<button data-no="${c.id}">رفض</button></div>`:"<p>في انتظار الرد.</p>";
 if(c.st==="no")h+="<p>تم رفض الطلب.</p>";
-if(c.st==="ok"){h+='<p class="mute">للأمان: تلاقيا في مكان عمومي داخل الجامعة ولا ترسلا أي مال.</p>';h+=c.msgs.map(m=>`<p><b>${names[m.by]}:</b> ${esc(m.t)}</p>`).join("");
+if(c.st==="ok"){h+='<p class="mute">للأمان: تلاقيا في مكان عمومي داخل الجامعة ولا ترسلا أي مال.</p>';h+=c.msgs.map(m=>`<div class="chat-message ${m.by===me?"chat-outgoing":"chat-incoming"}"><span class="chat-sender">${m.by===me?"رسالتك · مرسلة":"رسالة الطالب · مستلمة"}${m.by!==me?" — "+names[m.by]:""}</span><p>${esc(m.t)}</p></div>`).join("");
 h+=i.done?'<p class="tag f">تم التسليم، وأغلقت المحادثة.</p>'+(extra.rat.some(x=>x.claim_id===c.id&&x.by===me)?'<p class="mute">شكرا على تقييمك.</p>':`<p>كيف كانت تجربة الاسترجاع؟</p><div class="row">${[1,2,3,4,5].map(n=>`<button data-rate="${c.id}" data-stars="${n}" aria-label="${n} من 5">${n} ★</button>`).join("")}</div>`):`<form data-chat="${c.id}"><input name="t" required maxlength="300" aria-label="رسالة" placeholder="اتفقا على مكان عمومي في الجامعة"><button>إرسال</button></form><p>${c.conf.includes(me)?"أكدت، في انتظار الطرف الآخر.":`<button class="gold" data-done="${c.id}">أؤكد التسليم</button>`}</p>`}
 return h+"</div>"}
 
