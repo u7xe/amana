@@ -140,7 +140,7 @@ return
 }
 }
 if(gate())return;
-if((view==="item"||view==="edit")&&!find(open))view="lost";\nif(view==="chat"&&!db.claims.some(c=>c.id===activeChat&&(c.by===me||find(c.item)?.by===me)))view="mine";\nif(view==="chat"&&!db.claims.some(c=>c.id===activeChat&&(c.by===me||find(c.item)?.by===me)))view="mine";
+if((view==="item"||view==="edit")&&!find(open))view="lost";\nif(view==="chat"&&!db.claims.some(c=>c.id===activeChat&&(c.by===me||find(c.item)?.by===me)))view="mine";
 render()
 }
 document.addEventListener("click",async e=>{const b=e.target.closest("button,[data-go]");if(!b||b.type==="submit"&&b.form)return;if(b.tagName==="A")e.preventDefault();const d=b.dataset;
