@@ -680,3 +680,16 @@ html,body,.page-content,.wrap{background:#fff!important;color:#17251d!important}
   border:2px solid #cbd8cc;
 }
 #app .profile-card h2,#app .profile-card p{margin:0}
+
+
+/* Chat: clearly distinguish messages sent by the current user from messages received. */
+#app .chat-message{max-width:min(82%,520px);width:fit-content;margin:12px 0;padding:10px 14px;border-radius:16px;border:1px solid #d8e2d9;box-shadow:0 3px 10px #1836290a;}
+#app .chat-message p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;}
+#app .chat-sender{display:block;font-size:12px;font-weight:800;letter-spacing:.1px;}
+#app .chat-outgoing{margin-inline-start:auto;background:#e4f1e8!important;border-color:#9fc8ac!important;border-bottom-right-radius:5px;text-align:start;}
+#app .chat-outgoing .chat-sender{color:#075337!important;}
+#app .chat-outgoing p{color:#17251d!important;}
+#app .chat-incoming{margin-inline-end:auto;background:#f1f3f1!important;border-color:#d7ded8!important;border-bottom-left-radius:5px;text-align:start;}
+#app .chat-incoming .chat-sender{color:#53665a!important;}
+#app .chat-incoming p{color:#17251d!important;}
+@media(max-width:600px){#app .chat-message{max-width:90%;padding:9px 12px;}}
