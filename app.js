@@ -103,9 +103,9 @@ let channel,timer;
 const soft=()=>{if(me&&view!=="add"&&view!=="edit"&&!document.activeElement.matches("input,select")&&![...document.querySelectorAll("#app input:not([type=search])")].some(x=>x.value)&&!document.querySelector("[data-sure]"))refresh()};
 function live(){if(me&&!channel)channel=sb.channel("amana").on("postgres_changes",{event:"*",schema:"public"},()=>{clearTimeout(timer);timer=setTimeout(soft,500)}).subscribe()}
 async function load(){
-const r=await Promise.all(["profiles","items","item_secrets","claims","messages","faculties","reports","audit_log","ratings"].map(t=>sb.from(t).select("*")));
+const r=await Promise.all(["profiles","items","item_secrets","claims","messages","faculties","reports","audit_log","ratings","return_history"].map(t=>sb.from(t).select("*")));
 if(r.some(x=>x.error)){say("تعذر الاتصال");return false}
-const[p,i,sec,c,m,fac,rep,log,rat]=r.map(x=>x.data||[]);extra={people:p,fac:fac.map(x=>x.name),rep,rat,log:log.sort((x,y)=>y.id-x.id).slice(0,10),returned:r[9].data||[]};
+const[p,i,sec,c,m,fac,rep,log,rat,returnedRows]=r.map(x=>x.data||[]);extra={people:p,fac:fac.map(x=>x.name),rep,rat,log:log.sort((x,y)=>y.id-x.id).slice(0,10),returned:returnedRows};
 names={};p.forEach(x=>names[x.id]=esc(x.name));
 my=p.find(x=>x.id===me);pend=p.filter(x=>!x.verified&&x.id!==me);
  const paths=[...new Set(i.flatMap(x=>[x.photo,...(x.photos||[]) ]).filter(Boolean))],urls={};
