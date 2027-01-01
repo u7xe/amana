@@ -140,7 +140,8 @@ return
 }
 }
 if(gate())return;
-if((view==="item"||view==="edit")&&!find(open))view="lost";\nif(view==="chat"&&!db.claims.some(c=>c.id===activeChat&&(c.by===me||find(c.item)?.by===me)))view="mine";
+if((view==="item"||view==="edit")&&!find(open))view="lost";
+if(view==="chat"&&!db.claims.some(c=>c.id===activeChat&&(c.by===me||find(c.item)?.by===me)))view="mine";
 render()
 }
 document.addEventListener("click",async e=>{const b=e.target.closest("button,[data-go]");if(!b||b.type==="submit"&&b.form)return;if(b.tagName==="A")e.preventDefault();const d=b.dataset;
@@ -152,7 +153,9 @@ else if(d.refresh){await refresh();say("تم تحديث البيانات")}
 else if(d.home){view="lost";cat="";q="";F={area:"",days:"",done:""};limit=20;await refresh();scrollTo(0,0)}
 else if(d.go){if(d.go!==view){cat="";q=""}view=d.go;scrollTo(0,0);await refresh()}
 else if(d.open){open=d.open;view="item";scrollTo(0,0);await refresh()}
-else if(d.profile){profileId=d.profile;view="profile";scrollTo(0,0);await refresh()}\nelse if(d.chatOpen){activeChat=d.chatOpen;view="chat";scrollTo(0,0);await refresh()}\nelse if(d.chatList){view="mine";scrollTo(0,0);await refresh()}
+else if(d.profile){profileId=d.profile;view="profile";scrollTo(0,0);await refresh()}
+else if(d.chatOpen){activeChat=d.chatOpen;view="chat";scrollTo(0,0);await refresh()}
+else if(d.chatList){view="mine";scrollTo(0,0);await refresh()}
 else if("cat" in d){cat=d.cat;render()}
 else if(d.clear){cat="";q="";F={faculty:"",area:"",days:"",done:""};render()}
 else if(d.search){$("#list").innerHTML=list()}
