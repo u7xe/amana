@@ -85,7 +85,7 @@ $("#app").innerHTML=h;
 const hero=document.querySelector(".landing-hero");if(hero)hero.hidden=!["lost","found"].includes(view);
 $(".mobile-nav").innerHTML=[...tabs,...(my?.role==="admin"?[["admin","الإدارة","M3 3h18v18H3z"]]:[])].map(([k,v,p])=>`<button data-go="${k}" aria-pressed="${view===k}">${icon(p)}${v}${count(k)?`<span class="badge">${count(k)}</span>`:""}</button>`).join("");
 document.querySelectorAll(".top-nav button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.go===view)));
-$("#stats").hidden=!(lost||view==="found");$("#how").hidden=!(lost||view==="found");$("#stat-items").textContent=db.items.length.toLocaleString("ar-MA");$("#stat-returned").textContent=extra.returned.length.toLocaleString("ar-MA");$("#stat-claims").textContent=db.claims.length.toLocaleString("ar-MA");
+$("#stats").hidden=!(lost||view==="found");$("#how").hidden=!(lost||view==="found");$("#stat-items").textContent=db.items.filter(i=>!i.done).length.toLocaleString("ar-MA");$("#stat-returned").textContent=extra.returned.length.toLocaleString("ar-MA");$("#stat-claims").textContent=db.claims.length.toLocaleString("ar-MA");
 }
 
 function photo(file,hide){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
