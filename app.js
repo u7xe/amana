@@ -78,7 +78,7 @@ h=`<p class="row"><button type="button" data-home="1">الرئيسية</button><
 if(view==="item"){const i=find(open),mine=db.claims.filter(c=>c.item===open&&(c.by===me||i.by===me));
 h=`<p class="row"><button data-go="${i.kind}">رجوع للقائمة</button><button data-home="1">الرئيسية</button><button data-refresh="1">تحديث</button></p>${card(i,true)}<div id="qr"></div><div class="row"><button data-share="${i.id}">مشاركة</button>${window.QRCode?'<button data-qr="1">رمز QR</button>':""}${i.by===me&&!i.done?'<button class="gold" data-edit="1">تعديل</button>':""}${i.by!==me?`<button data-report="${i.id}">تبليغ</button>`:""}${i.by===me||my?.role==="admin"?`<button data-del="${i.id}">${i.by===me?"حذف إعلاني":"حذف الإعلان"}</button>`:""}</div>${i.by===me&&!i.done&&matches(i).length?"<h2>تطابقات محتملة</h2>"+matches(i).map(m=>card(m)).join(""):""}${mine.map(claimBox).join("")}`;
 if(i.by!==me&&!i.done&&!mine.some(c=>c.st==="wait"||c.st==="ok"))h+=`<form id="claim" class="card"><label>${i.question?"سؤال التحقق: "+esc(i.question):i.kind==="found"?"علامة لا تظهر في الصورة":"أين وجدته وكيف يبدو؟"}<input name="mark" required minlength="4" maxlength="200"></label><button class="gold">${i.kind==="found"?"إرسال طلب التواصل (هذا الشيء لي)":"إرسال طلب التواصل (وجدت هذا الشيء)"}</button></form>`}
-if(view==="mine")h=(db.items.some(i=>i.by===me)?"<h2>إعلاناتي</h2>"+db.items.filter(i=>i.by===me).reverse().map(i=>card(i)).join(""):"")+"<h2>طلباتي</h2>"+(db.claims.filter(c=>c.by===me||find(c.item)?.by===me).map(claimBox).join("")||'<div class="card">لا توجد طلبات بعد.</div>');
+if(view===\"mine\"){const related=db.claims.filter(c=>c.by===me||find(c.item)?.by===me),active=related.filter(c=>c.st===\"ok\"&&!find(c.item)?.done),pending=related.filter(c=>c.st!==\"ok\"||find(c.item)?.done);h=(db.items.some(i=>i.by===me)?\"<h2>إعلاناتي</h2>\"+db.items.filter(i=>i.by===me).reverse().map(i=>card(i)).join(\"\"):\"\")+\"<h2>المحادثات</h2>\"+(active.length?active.map(c=>{const i=find(c.item),other=c.by===me?i.by:c.by,last=c.msgs[c.msgs.length-1];return \"<button type=\\\"button\\\" class=\\\"chat-contact\\\" data-chat-open=\\\"\"+c.id+\"\\\"><span class=\\\"chat-avatar\\\">\"+esc((names[other]||\"ط\").trim().charAt(0))+\"</span><span class=\\\"chat-contact-copy\\\"><b>\"+(names[other]||\"طالب\")+\"</b><small>\"+esc(i?.title||\"محادثة\") +\"</small><small class=\\\"chat-preview\\\">\"+(last?(last.by===me?\"أنت: \" :\"\")+esc(last.t):\"ابدأ المحادثة\")+\"</small></span></button>\"}).join(\"\"):\"<div class=\\\"empty-state\\\">لا توجد محادثات بعد.</div>\")+(pending.length?\"<h2>طلبات بانتظار الرد</h2>\"+pending.map(claimBox).join(\"\"):\"\")}
 if(!["add","edit","item"].includes(view))h='<div class="page-tools"><button type="button" data-refresh="1">تحديث</button><button type="button" data-home="1">الرئيسية</button></div>'+h;
 
 $("#app").innerHTML=h;
@@ -93,7 +93,7 @@ im.onload=()=>{const w=hide?16:Math.min(700,im.width),c=document.createElement("
 im.onerror=no;im.src=u})}
 
 let mode="in";
-let profileId=null;
+let profileId=null,activeChat=null;
 const errs={user_already_exists:"هذا البريد مسجل، اختر «دخول»",invalid_credentials:"البريد أو كلمة السر غير صحيحة",email_not_confirmed:"البريد غير مؤكد",email_address_not_authorized:"طفي Confirm email في Supabase",over_email_send_rate_limit:"طفي Confirm email في Supabase ثم حاول بعد ساعة",email_address_invalid:"هذا البريد غير مقبول",signup_disabled:"التسجيل مغلق في Supabase",weak_password:"اختر كلمة سر أقوى"};
 const local=t=>new Date(new Date(t)-new Date(t).getTimezoneOffset()*6e4).toISOString().slice(0,16);
 const waiting=()=>"";
@@ -139,7 +139,7 @@ return
 }
 }
 if(gate())return;
-if((view==="item"||view==="edit")&&!find(open))view="lost";
+if((view==="item"||view==="edit")&&!find(open))view="lost";\nif(view==="chat"&&!db.claims.some(c=>c.id===activeChat&&(c.by===me||find(c.item)?.by===me)))view="mine";
 render()
 }
 document.addEventListener("click",async e=>{const b=e.target.closest("button,[data-go]");if(!b||b.type==="submit"&&b.form)return;if(b.tagName==="A")e.preventDefault();const d=b.dataset;
