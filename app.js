@@ -13,7 +13,7 @@ const ref=i=>"AM-"+i.id.slice(-4).toUpperCase();
 function ago(w){const m=(new Date(w)-Date.now())/6e4,a=Math.abs(m),f=new Intl.RelativeTimeFormat("ar-MA",{numeric:"auto"});return a<60?f.format(Math.round(m),"minute"):a<1440?f.format(Math.round(m/60),"hour"):f.format(Math.round(m/1440),"day")}
 const words=i=>[i.title,i.color,i.place].join(" ").toLowerCase().split(/\s+/).filter(w=>w.length>2);
 const matches=i=>db.items.filter(f=>f.kind!==i.kind&&f.cat===i.cat&&f.by!==i.by&&!f.done).map(f=>[f,words(i).filter(w=>words(f).includes(w)).length]).filter(x=>i.cat!=="other"||x[1]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
-const returned=u=>db.items.filter(i=>i.done&&i.finder===u).length;
+const returned=u=>extra.returned.filter(x=>x.recipient_id===u).length;
 function card(i,full){
 const match=i.by===me&&!i.done&&matches(i).length;
 return `<article class="card ticket ${i.kind}"><div class="stub">${icon(catIcon[i.cat])}<span class="tag ${i.kind==="found"?"f":""}">${i.done?"تم التسليم":i.kind==="found"?"وجدته":"ضائع"} · ${cats[i.cat]}</span><bdi class="mute">${ref(i)}</bdi></div>
@@ -32,7 +32,7 @@ function list(){
 const r=db.items.filter(i=>i.kind===view&&i.done===!!F.done&&(!cat||i.cat===cat)&&(!F.area||i.area===F.area)&&(!F.days||Date.now()-new Date(i.happened)<F.days*864e5)&&[i.title,i.color,i.place].join(" ").toLowerCase().includes(q.toLowerCase())).reverse();
 return r.slice(0,limit).map(i=>card(i)).join("")+(r.length>limit?'<p><button data-more="1">عرض المزيد</button></p>':"")||'<div class="card">لا توجد إعلانات بهذه المواصفات.</div>'}
 function dash(){const n=f=>db.items.filter(f).length;
-return `<div class="card">ضائع: <b>${n(i=>i.kind==="lost"&&!i.done)}</b>، وجد: <b>${n(i=>i.kind==="found"&&!i.done)}</b>، رجع: <b>${n(i=>i.done)}</b>${extra.rat.length?"، التقييم: <b>"+(extra.rat.reduce((t,x)=>t+x.stars,0)/extra.rat.length).toFixed(1)+"</b> من 5":""}</div>
+return `<div class="card">ضائع: <b>${n(i=>i.kind==="lost"&&!i.done)}</b>، وجد: <b>${n(i=>i.kind==="found"&&!i.done)}</b>، رجع: <b>${extra.returned.length}</b>${extra.rat.length?"، التقييم: <b>"+(extra.rat.reduce((t,x)=>t+x.stars,0)/extra.rat.length).toFixed(1)+"</b> من 5":""}</div>
 <h3>الحسابات</h3>${extra.people.filter(p=>p.id!==me).map(p=>`<div class="card row">${names[p.id]}<span class="mute">${p.role==="admin"?"مسؤول":p.suspended?"موقوف":"طالب"}</span>${my.role==="admin"?`<button data-suspend="${p.id}" data-s="${p.suspended?"":1}">${p.suspended?"رفع الإيقاف":"إيقاف"}</button><button data-kill="${p.id}">حذف الحساب</button>`:""}</div>`).join("")}
 <h3>التبليغات</h3>${[...new Set(extra.rep.map(x=>x.item_id))].map(id=>find(id)?card(find(id)):"").join("")||'<p class="mute">لا توجد.</p>'}
 
@@ -54,7 +54,7 @@ let h="";
 const lost=view==="lost";
 if(lost||view==="found"){
 const openItems=db.items.filter(i=>i.kind===view&&!i.done&&(!cat||i.cat===cat)&&(!F.faculty||i.faculty===F.faculty)&&[i.title,i.color,i.place,i.faculty].join(" ").toLowerCase().includes(q.toLowerCase())).sort((a,b)=>new Date(b.happened)-new Date(a.happened));
-const back=db.items.filter(i=>i.done).length;
+const back=extra.returned.length;
 h=`<section class="search-panel"><button class="search-submit" type="button" data-search="1">بحث　⌕</button><select data-f="cat" aria-label="التصنيفات">${`<option value="">كل التصنيفات</option>`+Object.entries(cats).map(([k,v])=>`<option value="${k}" ${cat===k?"selected":""}>${v}</option>`).join("")}</select><label class="search-input"><span>⌕</span><input id="q" type="search" aria-label="بحث" placeholder="ابحث عن عنصر..." value="${esc(q)}"></label></section>
 <section class="section-heading"><h2>✦ أحدث الإعلانات</h2><button data-clear="1">عرض الكل ←</button></section>
 <div class="announcement-grid" id="list">${openItems.length?openItems.slice(0,limit).map(i=>card(i)).join(""):'<div class="empty-state">لا توجد إعلانات حالياً.</div>'}${openItems.length>limit?'<button data-more="1">عرض المزيد</button>':""}</div>
@@ -85,7 +85,7 @@ $("#app").innerHTML=h;
 const hero=document.querySelector(".landing-hero");if(hero)hero.hidden=!["lost","found"].includes(view);
 $(".mobile-nav").innerHTML=[...tabs,...(my?.role==="admin"?[["admin","الإدارة","M3 3h18v18H3z"]]:[])].map(([k,v,p])=>`<button data-go="${k}" aria-pressed="${view===k}">${icon(p)}${v}${count(k)?`<span class="badge">${count(k)}</span>`:""}</button>`).join("");
 document.querySelectorAll(".top-nav button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.go===view)));
-$("#stats").hidden=!(lost||view==="found");$("#how").hidden=!(lost||view==="found");$("#stat-items").textContent=db.items.length.toLocaleString("ar-MA");$("#stat-returned").textContent=db.items.filter(i=>i.done).length.toLocaleString("ar-MA");$("#stat-claims").textContent=db.claims.length.toLocaleString("ar-MA");
+$("#stats").hidden=!(lost||view==="found");$("#how").hidden=!(lost||view==="found");$("#stat-items").textContent=db.items.length.toLocaleString("ar-MA");$("#stat-returned").textContent=extra.returned.length.toLocaleString("ar-MA");$("#stat-claims").textContent=db.claims.length.toLocaleString("ar-MA");
 }
 
 function photo(file,hide){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
@@ -105,7 +105,7 @@ function live(){if(me&&!channel)channel=sb.channel("amana").on("postgres_changes
 async function load(){
 const r=await Promise.all(["profiles","items","item_secrets","claims","messages","faculties","reports","audit_log","ratings"].map(t=>sb.from(t).select("*")));
 if(r.some(x=>x.error)){say("تعذر الاتصال");return false}
-const[p,i,sec,c,m,fac,rep,log,rat]=r.map(x=>x.data||[]);extra={people:p,fac:fac.map(x=>x.name),rep,rat,log:log.sort((x,y)=>y.id-x.id).slice(0,10)};
+const[p,i,sec,c,m,fac,rep,log,rat]=r.map(x=>x.data||[]);extra={people:p,fac:fac.map(x=>x.name),rep,rat,log:log.sort((x,y)=>y.id-x.id).slice(0,10),returned:r[9].data||[]};
 names={};p.forEach(x=>names[x.id]=esc(x.name));
 my=p.find(x=>x.id===me);pend=p.filter(x=>!x.verified&&x.id!==me);
  const paths=[...new Set(i.flatMap(x=>[x.photo,...(x.photos||[]) ]).filter(Boolean))],urls={};
